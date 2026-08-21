@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="de" class="notranslate" translate="no"> 
+    <head>
+        <title>Online Studie</title>
+            <!-- Authors: Kirsten Stark
+            Description: In this component, the participant receives instructions about the upcoming control task.
+            License: MIT -->
+        <meta charset="utf-8"; unicode-range="U+1E9E-1E9E">
+        <meta name="viewport" content="width=device-width">
+
+        <!-- Plugins required to run experiment -->
+        <script src="jatos.js"></script>
+        <link href="styles/app.css" rel="stylesheet" type="text/css">
+        <link rel="stylesheet" href="styles/partner_exp.css">
+        <script src="jspsych-6.3.1/jspsych.js"></script>
+        <!--script src="jspsych-6.3.1/plugins/jspsych-fullscreen.js"></script--> <!-- Force full screen mode-->
+        <script src="jspsych-6.3.1/plugins/jspsych-preload.js"></script> <!--Plugin to preload media files-->
+        <script src="custom-plugins/jspsych-instructions-with-images.js"></script>
+        <link href="jspsych-6.3.1/css/jspsych.css" rel="stylesheet"></link>
+     </head>
+    
+    <!-- Page styling -->
+    <body>
+            <div id="bottom_div">
+                <div id="jspsych-target" style="float:center;">
+                <!--<p align="center">
+                    <button id="start-button" onclick="style.display = 'none'"; margin-left:auto;margin-right:auto;display:block;margin-top:22%;margin-bottom:0%>Start Naming</button>
+                </p> -->
+            </div>
+            </div>
+        </body>
+
+    <!-- DEFINE ACTUAL EXPERIMENTAL FLOW-->
+    <script>
+
+        /* ------------- RUN TIMELINE ON JATOS ONLOAD ------------- */ 
+        //// ============= Functions for running the experiment ============= ////
+        jatos.onLoad(function(){
+
+            subjectID = jatos.studyResultId;
+
+
+             // ----------------------- TRIAL STRUCTURE
+                  // instruction
+            timeline = [];
+                    // load frame colors from randomization array
+            framecolors = jatos.studySessionData.framecolors;
+
+            /* preload media*/
+            var preload_media = {
+                            type: 'preload',
+                            auto_preload: true,
+                            images:function(){
+                                simple_naming_color = Object.keys(framecolors[1][0])[0]; 
+                                memory_naming_color = Object.keys(framecolors[1][1])[0];
+                                if(simple_naming_color=='hellblau' && memory_naming_color =='orang'){
+                                    return ['stims/instructions-hellblau_simplenaming-orange_memorynaming.png','stims/instructions_familiarisation.png',
+                                    'stims/instructions_familiarisation_filled.png','stims/instructions-hellblau-simplenaming-example1.png',
+                                    'stims/instructions-hellblau-simplenaming-example2.png', "stims/1_affe_A02.png","stims/instructions_keyboard_caps_lock.png"]
+                                } else if(simple_naming_color=='orang' && memory_naming_color == 'hellblau'){
+                                    return ['stims/instructions-orange_simplenaming-hellblau_memorynaming.png','stims/instructions_familiarisation.png',
+                                    'stims/instructions_familiarisation_filled.png','stims/instructions-orange-simplenaming-example1.png',
+                                    'stims/instructions-orange-simplenaming-example2.png', "stims/1_affe_A02.png","stims/instructions_keyboard_caps_lock.png"]
+                                } else if(simple_naming_color =='blau' && memory_naming_color == 'pink') {
+                                    return ['stims/instructions-blau_simplenaming-pink_memorynaming.png','stims/instructions_familiarisation.png',
+                                    'stims/instructions_familiarisation_filled.png','stims/instructions-blau-simplenaming-example1.png',
+                                    'stims/instructions-blau-simplenaming-example2.png', "stims/1_affe_A02.png","stims/instructions_keyboard_caps_lock.png"]
+                                } else if(simple_naming_color == 'pink' && memory_naming_color == 'blau'){
+                                    return ['stims/instructions-pink_simplenaming-blau_memorynaming.png','stims/instructions_familiarisation.png',
+                                    'stims/instructions_familiarisation_filled.png','stims/instructions-pink-simplenaming-example1.png',
+                                    'stims/instructions-pink-simplenaming-example2.png', "stims/1_affe_A02.png","stims/instructions_keyboard_caps_lock.png"]
+                                }},
+                            show_progress_bar: false
+                        }; 
+
+            /* define instructions */
+            var instructions_both = {
+                type: 'instructions_with_images',
+                pages:function() {
+                    simple_naming_color = Object.keys(framecolors[1][0])[0];
+                    memory_naming_color = Object.keys(framecolors[1][1])[0];
+                    return ['<p>Willkommen zur Gedächntisaufgabe!</p>',
+                            '<p>Diese Aufgabe besteht aus Kartenpaaren.</p><p>Ein farbiger Rahmen gibt in jedem Durchgang an,</p><p>ob Sie die abgebildete Karte oder die zugehörigen Karte benennen sollen.</p>',
+                            '<p>Der '+simple_naming_color+'e Rahmen signalisiert, dass Sie das abgebildete Objekt benennen sollen.</p><p>Der '+memory_naming_color+'e Rahmen signalisiert, dass Sie das Objekt auf der zugehörigen Karte benennen sollen.</p></br>',
+                            '<p><p>Wenn die Karte, die Sie sehen, einen <b>'+simple_naming_color+'en Rahmen</b> hat, benennen Sie bitte das <b>Objekt auf dieser Karte</b>.</p><p>Wenn die Karte, die Sie sehen, einen <b>'+memory_naming_color+'en Rahmen</b> hat, benennen Sie bitte das <b>Objekt auf der zugehörigen Karte</b>.</p><p>Jede Karte hat also eine ihr zugehörige Karte.</br><b>Diese müssen Sie sich merken!</b></p>',
+                            '<p>Zu Beginn eines Blockes sehen Sie die Kartenpaare.</p><p>Das sieht so aus:</p>',
+                            '<p>Merken Sie sich die Paare gut und tippen Sie die Namen der Objekte erst ein, wenn Sie sich sicher sind,</p><p>dass Sie sich beide Paare gut eingeprägt haben. Klicken Sie erst dann die <i>Enter</i>-Taste.</p>',
+                            '<p>Sobald Sie alle Namen einmal eingetippt haben, beginnen die Spieldurchgänge.</p><p>Ihre Aufgabe ist es, die Karte, die Sie sehen ('+simple_naming_color+'er Rahmen) oder die dazugehörige Karte ('+memory_naming_color+'er Rahmen) zu benennen.</p><p><b>Benennen Sie die Karte so schnell und so genau wie möglich, indem Sie den Namen des Objektes eintippen!</b></p><p>Einzelne Tippfehler sind kein Problem.</p>', 
+                            '<p>Für jede entsprechend der Rahmenfarbe richtige Benennung erhalten Sie 5 Punkte.</p>',
+                            '<p>Beispiel 1:</p><p>Sie sehen die Karte mit dem Bus. Der '+simple_naming_color+'e Rahmen sagt Ihnen, dass Sie das Objekt benennen sollen, das Sie sehen. Die zugehörige Karte ist Lampe.</p><p>Das bedeutet: Wenn Sie "BUS" eintippen, gewinnen Sie 5 Punkte.</p>Wenn Sie "LAMPE" eintippen, gewinnen Sie nichts.</p>', 
+                            '<p>Beispiel 2:</p><p>Sie sehen die Karte mit der Lampe. Der '+memory_naming_color+'e Rahmen sagt Ihnen, dass Sie das zugehörige Objekt benennen sollen. Die zugehörige Karte ist Bus.</p><p>Das bedeutet: Wenn Sie "BUS" eintippen, gewinnen Sie 5 Punkte.</p>Wenn Sie "LAMPE" eintippen, gewinnen Sie nichts.</p>', 
+                            '<p>Ihre Aufgabe in diesem Versuch ist es, so viele Punkte wie möglich zu erreichen.</p>',
+                            '<p>Ein Block mit zwei Kartenpaaren besteht aus mehreren Spieldurchgängen.</p><p>Zwischen den Blöcken können Sie jeweils Pausen machen.</p>']
+                    },
+
+                images:function(){
+                    simple_naming_color = Object.keys(framecolors[1][0])[0];
+                    memory_naming_color = Object.keys(framecolors[1][1])[0];
+                    if(simple_naming_color=='hellblau' && memory_naming_color =='orang'){
+                        return ['','','stims/instructions-hellblau_simplenaming-orange_memorynaming.png','','stims/instructions_familiarisation.png','stims/instructions_familiarisation_filled.png','','','stims/instructions-hellblau-simplenaming-example1.png','stims/instructions-hellblau-simplenaming-example2.png','','']
+                    } else if(simple_naming_color=='orang' && memory_naming_color == 'hellblau'){
+                        return ['','','stims/instructions-orange_simplenaming-hellblau_memorynaming.png','','stims/instructions_familiarisation.png','stims/instructions_familiarisation_filled.png','','','stims/instructions-orange-simplenaming-example1.png','stims/instructions-orange-simplenaming-example2.png','','']
+                    } else if(simple_naming_color =='blau' && memory_naming_color == 'pink') {
+                        return ['','','stims/instructions-blau_simplenaming-pink_memorynaming.png','','stims/instructions_familiarisation.png','stims/instructions_familiarisation_filled.png','','','stims/instructions-blau-simplenaming-example1.png','stims/instructions-blau-simplenaming-example2.png','','']
+                    } else if(simple_naming_color == 'pink' && memory_naming_color == 'blau'){
+                        return ['','','stims/instructions-pink_simplenaming-blau_memorynaming.png','','stims/instructions_familiarisation.png','stims/instructions_familiarisation_filled.png','','','stims/instructions-pink-simplenaming-example1.png','stims/instructions-pink-simplenaming-example2.png','','']
+                    }
+                },
+                visibility: ['hidden','hidden','visible', 'hidden', 'visible','visible','hidden', 'hidden', 'visible', 'visible', 'hidden', 'hidden'],
+                image_width:[200,200,300,200,350,320,200,200,200,200,200,200],
+                show_clickable_nav: true,
+                button_label_previous: 'Zurück',
+                button_label_next: 'Weiter'
+            }
+            var important_rules = {
+                type: 'instructions_with_images',
+                pages: function() {
+                    simple_naming_color = Object.keys(framecolors[1][0])[0];
+                    memory_naming_color = Object.keys(framecolors[1][1])[0];
+                    if (simple_naming_color == 'orang') {
+                        simple_naming_color = 'orange';
+                    } 
+                    if (memory_naming_color == 'orang') {
+                        memory_naming_color = 'orange';
+                    }
+                        return ['<p>Haben Sie alles verstanden?</p></br><p>Zur Übersicht noch einmal die wichtigsten Regeln:</p><p>'+simple_naming_color.charAt(0).toUpperCase() + simple_naming_color.slice(1)+' signalisiert, dass Sie die Karte benennen sollen, die Sie sehen,</p><p> '+memory_naming_color+' signalisiert, dass Sie die zugehörige Karte benennen sollen.</p>',
+                        '<p>Haben Sie alles verstanden?</p></br><p>Zur Übersicht noch einmal die wichtigsten Regeln:</p><p>'+simple_naming_color.charAt(0).toUpperCase() + simple_naming_color.slice(1)+' signalisiert, dass Sie die Karte benennen sollen, die Sie sehen,</p><p> '+memory_naming_color+' signalisiert, dass Sie die zugehörige Karte benennen sollen.</p><p>Wenn Sie entsprechend der Rahmenfarbe richtig benennen, gewinnen Sie fünf Punkte. Ansonsten gewinnen Sie nichts.</p>',
+                        '<p>Haben Sie alles verstanden?</p></br><p>Zur Übersicht noch einmal die wichtigsten Regeln:</p><p>'+simple_naming_color.charAt(0).toUpperCase() + simple_naming_color.slice(1)+' signalisiert, dass Sie die Karte benennen sollen, die Sie sehen,</p><p> '+memory_naming_color+' signalisiert, dass Sie die zugehörige Karte benennen sollen.</p><p>Wenn Sie entsprechend der Rahmenfarbe richtig benennen, gewinnen Sie fünf Punkte. Ansonsten gewinnen Sie nichts.</p><p>Tippen Sie die Namen der Objekte jeweils so schnell und so akkurat wie möglich!</p>',
+                        '<p>Bitte aktivieren Sie nun die "Caps Lock"-Taste bzw. vergewissern Sie sich,<p></p>dass diese aktiviert ist.</p></br><p><b>Tippen Sie bitte alles in Großbuchstaben!</b></br>Verwenden Sie NICHT die Shift-Taste</p></br>']
+                    },
+                     images: function(){
+                    simple_naming_color = Object.keys(framecolors[1][0])[0];
+                    memory_naming_color = Object.keys(framecolors[1][1])[0];
+                    if(simple_naming_color=='hellblau' && memory_naming_color =='orang'){
+                        return ['stims/instructions-hellblau_simplenaming-orange_memorynaming.png',"","","stims/instructions_keyboard_caps_lock.png"]
+                    } else if(simple_naming_color=='orang' && memory_naming_color == 'hellblau'){
+                        return ['stims/instructions-orange_simplenaming-hellblau_memorynaming.png',"","","stims/instructions_keyboard_caps_lock.png"]
+                    } else if(simple_naming_color =='blau' && memory_naming_color == 'pink') {
+                        return ['stims/instructions-blau_simplenaming-pink_memorynaming.png',"","","stims/instructions_keyboard_caps_lock.png"]
+                    } else if(simple_naming_color == 'pink' && memory_naming_color == 'blau'){
+                        return ['stims/instructions-pink_simplenaming-blau_memorynaming.png',"","", "stims/instructions_keyboard_caps_lock.png"]
+                    }
+                    
+                },
+                visibility:["visible","hidden", "hidden", "visible"],
+                image_width: [300,200,200,300],
+                show_clickable_nav: true,
+                allow_backward: false,
+                button_label_next: 'Weiter'
+            }  
+
+                   /* ------------- TIMELINE ------------- */ 
+            // force to enter full screen mode
+            //timeline.push(fullscreen);
+            timeline.push(preload_media);
+            timeline.push(instructions_both);
+            timeline.push(important_rules);
+
+
+            jsPsych.init({
+                timeline: timeline,
+                display_element: 'jspsych-target',
+                on_finish: function(){
+                    jatos.startNextComponent();
+                }
+            });
+        });
+    </script>
+</html>

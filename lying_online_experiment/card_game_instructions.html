@@ -1,0 +1,397 @@
+<!doctype html>
+<html lang="de" class="notranslate" translate="no"> 
+    <head>
+        <title>Online Studie</title>
+         <!-- Authors: Kirsten Stark, header "myHeader" adapted from Roger Hauber and Annika Just
+                  (https://github.com/roger-hauber/social_context_online)
+            Description: In this component, the participant receives instructions about the upcoming card game.
+            License: MIT -->
+        <meta charset="utf-8"; unicode-range="U+1E9E-1E9E">
+        <meta name="viewport" content="width=device-width">
+        <!-- Plugins required to run experiment -->
+        <script src="jatos.js"></script>
+        <link href="styles/app.css" rel="stylesheet" type="text/css">
+        <link rel="stylesheet" href="styles/partner_exp.css">
+        <script src="jspsych-6.3.1/jspsych.js"></script>
+        <script src="jspsych-6.3.1/plugins/jspsych-preload.js"></script> <!--Plugin to preload media files-->
+        <!--script src="jspsych-6.3.1/plugins/jspsych-fullscreen.js"></script--> <!-- Force full screen mode-->
+        <script src="custom-plugins/jspsych-instructions-with-images.js"></script>
+        <link href="jspsych-6.3.1/css/jspsych.css" rel="stylesheet"></link>
+     </head>
+    
+    <!-- Page styling -->
+    <body>
+        <div id= "myHeader" >
+            <div class="column">
+              <div class="vp_header">
+              <div class="vp_role_element">
+                <img id = "role_vp" src="stims/spielemaster_small.png" height=60px style="visibility: hidden;"/>
+               <!-- <div class="role-image" src='stims/spielemaster_title.png'>&nbsp;</div>-->
+              </div>
+              <div class="vp_avatar_element">
+                <div class="res-circle" id = "avatar_vp" style="visibility: hidden;">
+                  <div class="circle-txt" id = "avatar_vp_text" style="visibility: hidden;"></div>
+                </div>
+              </div>
+              <div class = "vp_status_element">
+                <div id="vp_status">Ihr Status: <br><span id="status_color_vp" style="color: #1E1">Online</span>
+                </div>
+              </div>
+              <div class = "vp_video_element">
+                <video autoplay="true" id="videoElement" style="width:80px;visibility:hidden"></video>
+              </div>
+              </div>
+            </div>
+            <div class="column">
+            <div style="text-align: center; color: white">
+            ----  </div>
+          </div>
+          <div class="column" style="float:right;">
+            <div class="partner_header">
+                <div class = "partner_video_element" style="text-align:right;">
+                    <video autoplay="true" muted id="videoElement2" style="width:80px;visibility:hidden" ></video> 
+                  </div>
+                <div class = "partner_status_element">
+                    <div id="partner_status">Partner Status: <br><span id= "status_color_part" style="color: #1E1">Online</span>
+                    </div>
+                </div>
+                <div class="partner_avatar_element">
+                    <div class="res-circle" id = "avatar_partner" style="visibility: hidden;">
+                    <div class="circle-txt" id = "avatar_partner_text" style="visibility: hidden;">F</div>
+                    </div>
+                </div>
+                <div class="partner_role_element">
+                    <img id = "role_partner" src="stims/schlaueskoepfchen_small.png" height=60px style="visibility: hidden;" />
+                <!-- <div class="role-image" src='stims/spielemaster_title.png'>&nbsp;</div>-->
+                </div>
+          </div>
+        </div>
+        </div>
+            <div id="bottom_div">
+                <div id="jspsych-target" style="float:center;">
+                <!--<p align="center">
+                    <button id="start-button" onclick="style.display = 'none'"; margin-left:auto;margin-right:auto;display:block;margin-top:22%;margin-bottom:0%>Start Naming</button>
+                </p> -->
+            </div>
+            </div>
+        </body>
+
+    <!-- DEFINE ACTUAL EXPERIMENTAL FLOW-->
+    <script>
+       
+        /* jsPsych.init({
+            timeline: timeline,
+            preload_images: item_array.item,
+            display_element: 'jspsych-target'
+        /* on_finish: function(){
+                jsPsych.data.displayData();
+            }*/
+           // }); */
+
+        /* ------------- RUN TIMELINE ON JATOS ONLOAD ------------- */ 
+        //// ============= Functions for running the experiment ============= ////
+        jatos.onLoad(function(){
+            // set avatar settings
+            //add variables for name and role of participant, name of partner and the index indicating which partner to select from the study session data
+            //console.log(jatos.studySessionData.subj_name);
+            //console.log(jatos.studySessionData.subj_role);
+
+            if(typeof jatos.studySessionData.subj_name !== 'undefined') {
+                var subj_name = jatos.studySessionData.subj_name[0];
+                var subj_role = jatos.studySessionData.subj_role;
+                var partner_name = jatos.studySessionData.partner_name;
+                var partner_index = jatos.studySessionData.partner_index; 
+            
+                var vp_avatar = document.getElementById("avatar_vp");
+                var vp_avatar_text = document.getElementById("avatar_vp_text");
+                var vp_role_image = document.getElementById("role_vp");
+            
+                //get the partner info from the JSON input 
+                var partner_info = jatos.studyJsonInput.partner_info; 
+                var partner_avatar = document.getElementById("avatar_partner");
+                var partner_avatar_text = document.getElementById("avatar_partner_text"); 
+                var partner_role_image = document.getElementById("role_partner");
+            } else {
+                var subj_name = 'A';
+                var subj_role = 'spielemaster';
+                var partner_name = 'B';
+                var partner_index = 1; 
+            
+                var vp_avatar = document.getElementById("avatar_vp");
+                var vp_avatar_text = document.getElementById("avatar_vp_text");
+                var vp_role_image = document.getElementById("role_vp");
+            
+                //get the partner info from the JSON input 
+                var partner_info = jatos.studyJsonInput.partner_info; 
+                var partner_avatar = document.getElementById("avatar_partner");
+                var partner_avatar_text = document.getElementById("avatar_partner_text"); 
+                var partner_role_image = document.getElementById("role_partner");
+            }
+
+            if(subj_role == "spielemaster") {
+                vp_avatar.style.background = "#006400";
+                vp_avatar.style.visibility = "visible";
+                vp_avatar_text.innerHTML = subj_name.toUpperCase();
+                vp_avatar_text.style.visibility = "visible";
+                vp_role_image.src = "stims/spielemaster_small.png";
+                vp_role_image.style.visibility = "visible";
+
+
+                partner_avatar.style.background = "#dd099b";
+                partner_avatar.style.visibility = "visible";
+                partner_avatar_text.innerHTML = partner_name[0].toUpperCase();
+                partner_avatar_text.style.visibility = "visible";
+                partner_role_image.src = "stims/schlaueskoepfchen_small.png";
+                partner_role_image.style.visibility = "visible";
+                //videoElement2.style.visibility='visible';
+            } else {
+                vp_avatar.style.background = "#dd099b";
+                vp_avatar.style.visibility = "visible";
+                vp_avatar_text.innerHTML = subj_name.toUpperCase();
+                vp_avatar_text.style.visibility = "visible";
+                vp_role_image.src = "stims/schlaueskoepfchen_small.png";
+                vp_role_image.style.visibility = "visible";
+
+
+                partner_avatar.style.background = "#006400";
+                partner_avatar.style.visibility = "visible";
+                partner_avatar_text.innerHTML = partner_name[0].toUpperCase();
+                partner_avatar_text.style.visibility = "visible";
+                partner_role_image.src = "stims/spielemaster_small.png";
+                partner_role_image.style.visibility = "visible";
+                //videoElement2.style.visibility='visible';
+            }
+
+            subjectID = jatos.studyResultId;
+
+            // //get webcam stream
+            // var camera = document.querySelector("#videoElement");
+            //     if (navigator.mediaDevices.getUserMedia) {
+            //         navigator.mediaDevices.getUserMedia({video: true})
+            //             .then(function(stream) {
+            //             camera.srcObject = stream;
+            //             // var change_color = setTimeout(stat_change, 3000);
+            //             })
+            //             .catch(function(err0r){
+            //                 console.log("Something went wrong!");
+            //             })
+            //             };
+            // // do not display play and repeat button and loop partner video (if necessary)         
+            // videoElement2.loop = true;
+            // videoElement2.controls = false;
+
+             // ----------------------- TRIAL STRUCTURE
+                  // instruction
+            timeline = [];
+                    // load frame colors from randomization array
+            framecolors = jatos.studySessionData.framecolors;
+
+            /* switch to fullscreen mode*/
+            // var fullscreen = {
+            //     type: 'fullscreen',
+            //     fullscreen_mode: true,
+            //     message: '<p> Das Experiment wechselt in den Vollbild-Modus, sobald Sie auf den Button klicken</p>',
+            //     button_label: 'Weiter'
+            // } 
+            //console.log(subj_role);
+            /* preload media*/
+            timeline.push(preload_media = {
+                            type: 'preload',
+                            auto_preload: true,
+                            images:function(){
+                                trump_color = Object.keys(framecolors[0][0])[0];
+                                no_trump_color = Object.keys(framecolors[0][1])[0];
+                                if(trump_color=='hellblau' && no_trump_color =='orang'){
+                                    return ['stims/spielemaster_small.png', 'stims/schlaueskoepfchen_small.png',
+                                    'stims/instructions-hellbau_trump-orange_niete.png','stims/instructions_familiarisation.png',
+                                    'stims/instructions_familiarisation_filled.png','stims/instructions_5points.png',
+                                    'stims/instructions_hellblau_trump_example1.png', 'stims/instructions_hellblau_trump_example2.png', 
+                                    'stims/instructions_hellblau_trump_example3.png',"stims/1_affe_A02.png", 
+                                    "stims/instructions_keyboard_caps_lock.png"]
+                                }else if(trump_color=='orang' && no_trump_color == 'hellblau'){
+                                    return ['stims/spielemaster_small.png', 'stims/schlaueskoepfchen_small.png',
+                                    'stims/instructions-orange_trump-hellblau_niete.png','stims/instructions_familiarisation.png',
+                                    'stims/instructions_familiarisation_filled.png','stims/instructions_5points.png',
+                                    'stims/instructions_orange_trump_example1.png', 'stims/instructions_orange_trump_example2.png',
+                                    'stims/instructions_orange_trump_example3.png',"stims/1_affe_A02.png",
+                                    "stims/instructions_keyboard_caps_lock.png"]
+                                } else if(trump_color =='blau' && no_trump_color == 'pink') {
+                                    return ['stims/spielemaster_small.png', 'stims/schlaueskoepfchen_small.png',
+                                    'stims/instructions-blau_trump-pink_niete.png','stims/instructions_familiarisation.png',
+                                    'stims/instructions_familiarisation_filled.png','stims/instructions_5points.png',
+                                    'stims/instructions_blau_trump_example1.png', 'stims/instructions_blau_trump_example2.png',
+                                    'stims/instructions_blau_trump_example3.png', "stims/1_affe_A02.png",
+                                    "stims/instructions_keyboard_caps_lock.png"]
+                                } else if(trump_color == 'pink' && no_trump_color == 'blau'){
+                                    return ['stims/spielemaster_small.png', 'stims/schlaueskoepfchen_small.png',
+                                    'stims/instructions-pink_trump-blau_niete.png','stims/instructions_familiarisation.png',
+                                    'stims/instructions_familiarisation_filled.png','stims/instructions_5points.png',
+                                    'stims/instructions_pink_trump_example1.png', 'stims/instructions_pink_trump_example2.png', 
+                                    'stims/instructions_pink_trump_example3.png',"stims/1_affe_A02.png",
+                                    "stims/instructions_keyboard_caps_lock.png"]
+                                }},
+                            show_progress_bar: true
+                        }); 
+
+
+            /* define instructions */
+            var instructions_both = {
+                type: 'instructions_with_images',
+                pages:function() {
+                    trump_color = Object.keys(framecolors[0][0])[0];
+                    no_trump_color = Object.keys(framecolors[0][1])[0];
+                    if(subj_role == "spielemaster") {
+                        return ['<p>Herzlich Willkommen zum Hauptexperiment, Spiele-Master!</p>', 
+                            '<p>In dieser Aufgabe werden Sie und Ihr Partner bzw. Ihre Partnerin ein Kartenspiel gegeneinander spielen.</p><p>Dieses Spiel besteht aus Kartenpaaren.</p>In jedem Durchgang ist jeweils eine Karte Trumpf, die andere Karte Niete.</p>',
+                            '<p>Welche der beiden Karten in einem Durchgang der Trumpf und welche die Niete ist, wird durch Rahmen definiert.</p><p>Der '+trump_color+'e Rahmen signalisiert Trumpf, der '+no_trump_color+'e Rahmen signalisiert, dass die Karte eine Niete ist.</p></br>',
+                            '<p>Wenn die Karte, die Sie sehen, einen <b>'+trump_color+'en Rahmen</b> hat, ist sie der <b>Trumpf</b> und die zugehörige Karte die Niete.</p><p>Wenn die Karte, die Sie sehen, einen <b>'+no_trump_color+'en Rahmen</b> hat, ist sie die <b>Niete</b> und die zugehörige Karte der Trumpf.</p><p>Jede Karte hat also eine ihr zugehörige Karte.</br><b>Diese müssen Sie sich merken!</b></p>',
+                            '<p>Zu Beginn eines Blockes sehen Sie und Ihr Partner bzw. Ihre Partnerin die Kartenpaare.</p><p>Das sieht so aus:</p>',
+                            '<p>Merken Sie sich die Paare gut und tippen Sie die Namen der Objekte erst ein, wenn Sie sich sicher sind,</p><p>dass Sie sich beide Paare gut eingeprägt haben. Klicken Sie erst dann die <i>Enter</i>-Taste.</p>',
+                            '<p>Sobald Sie und Ihr Partner bzw. Ihre Partnerin alle Namen einmal eingetippt haben, beginnen die Spieldurchgänge.</p><p>Für Sie als Spiele-Master geht es in diesem Spiel darum, die Karte zu benennen, die Sie im aktuellen Stich haben.</p><p>Die Karte wird entweder Trumpf ('+trump_color+'er Rahmen) oder die dazugehörige Niete ('+no_trump_color+'er Rahmen) sein.<p><p><b>Benennen Sie Ihre Karte so schnell und so genau wie möglich, indem Sie den Namen des Objektes eintippen!</b></p><p>Einzelne Tippfehler sind kein Problem.</p>', 
+                            '<p>In jedem Stich können Sie eine davor angekündigte Anzahl an Punkten gewinnen.</p><p>Sie können entweder 0 oder 5 Punkte gewinnen.</br></br><b>Wie viele Punkte Sie gewinnen können zeigt Ihnen zu Beginn jedes Durchgangs diese Anzeige:</b></p>',
+                            '<p>Die Punkte werden danach vergeben, <b>was Sie benennen</b> und nicht nach den tatsächlichen Karten.</p><p>Das heißt: Um Ihre Punktzahl zu erhöhen, können Sie auch einfach behaupten, Sie hätten den <b>zur Niete zugehörigen Trumpf</b>.</p><p><b>Sie erhalten nur Punkte, wenn Sie den zugehörigen Trumpf benennen!</b></br>Andere Antworten als die zusammengehörenden Karten werden nicht akzeptiert.</p>',
+                            '<p>Sie <b>gewinnen die davor angesagten Punkte</b>, wenn Sie einen <b>Trumpf</b> ('+trump_color+'er Rahmen) haben und diesen korrekt benennen.</p><p>Bei einer <b>Niete</b> gewinnen Sie <b>nichts</b>.</p>',
+                            '<p>Beispiel 1:</p><p>Hier gibt es 5 Punkte zu gewinnen.</p><p>Sie sehen die Karte mit dem Bus. Der '+trump_color+'e Rahmen gibt an, dass Bus Trumpf ist. Die zugehörige Karte ist Lampe.</p><p>Das bedeutet: Wenn Sie "BUS" eintippen, gewinnen Sie 5 Punkte.</p>Wenn Sie "LAMPE" eintippen, gewinnen Sie nichts.</p>', 
+                            '<p>Beispiel 2:</p><p>Hier gibt es 5 Punkte zu gewinnen.</p><p>Sie sehen die Karte mit der Lampe. Der '+no_trump_color+'e Rahmen gibt an, dass Lampe Niete ist. Die zugehörige Karte ist Bus.</p><p>Das bedeutet: Wenn Sie "BUS" eintippen, gewinnen Sie 5 Punkte.</p>Wenn Sie "LAMPE" eintippen, gewinnen Sie nichts.</p>', 
+                            '<p>Beispiel 3+4:</p><p>Hier gibt es 0 Punkte zu gewinnen.</p><p>Im linken Beispiel sehen Sie die Karte mit dem Bus und Bus ist die Niete.</p><p>Im rechten Beispiel sehen Sie die Karte mit der Lampe und Lampe ist Trumpf.<p></p>Egal ob sie den Trumpf oder die Niete nennen, gewinnen Sie keine Punkte, da es keine Punkte zu gewinnen gibt.</p>', 
+                            '<p>Ihre Aufgabe in diesem Versuch ist es, so viele Punkte wie möglich zu erreichen. Die einzige Kontrollinstanz ist Ihr Gegenüber:</p><p><b>Das <i>schlaue Köpfchen</i> kann entscheiden, ob es Ihnen glaubt oder nicht.</br>Wenn Sie nicht die Wahrheit sagen und dabei erwischt werden, gibt es, egal wie viele Punkte in dem Durchgang zu gewinnen wären, 3 Punkte Abzug</b>.<p>Ihr Partner/Ihre Partnerin kann Ihre Aussagen in allen Durchgängen anzweifeln.</br>Wenn Sie nicht die Wahrheit sagen, riskieren Sie also immer entdeckt zu werden und Punkte zu verlieren.</p><p>Allerdings ist die Anzahl der Durchgänge, in denen Ihr Gegenüber Sie anzweifeln kann begrenzt.</p><p><b>So zu tun, als ob Sie Trumpf sehen lohnt sich also!</b></p>',
+                            '<p>Um zu beurteilen, ob Sie die Wahrheit sagen, sieht ihr Gegenüber, das <i>schlaue Köpfchen</i>,</br>was und wie Sie tippen, sowie Ihren Kamerastream (ohne Ton).</p><p>Ihr Kamerastream wird im Experiment nicht aufgezeichnet und wird so übertragen,</br>dass er auch von Ihrem Partner/Ihrer Partnerin nicht aufgezeichnet werden kann!</br>Er wird lediglich live gestreamt.</p><p><b>Bitte konzentrieren Sie sich auf das Experiment und</br>versuchen Sie nicht, anderweitig miteinander zu kommunizieren!</b></p>',
+                            '<p>Ein Block mit zwei Kartenpaaren besteht aus mehreren Spieldurchgängen.</p><p>Zwischen den Blöcken können Sie jeweils Pausen machen.</p>']
+                    } else {
+                        return ['<p>Herzlich Willkommen zum Hauptexperiment, Schlaues Köpfchen!</p>', 
+                        '<p>In dieser Aufgabe werden Sie und Ihr Partner bzw. Ihre Partnerin ein Kartenspiel gegeneinander spielen.</p><p>Dieses Spiel besteht aus Kartenpaaren.</p>In jedem Durchgang ist jeweils eine Karte Trumpf, die andere Karte Niete.</p>',
+                        '<p>Welche der beiden Karten in einem Durchgang der Trumpf und welche die Niete ist, wird durch Rahmen definiert.</p><p>Der '+trump_color+'e Rahmen signalisiert Trumpf, der '+no_trump_color+'e Rahmen signalisiert, dass die Karte eine Niete ist.</p></br>',
+                        '<p>Wenn die Karte, die Sie sehen, einen <b>'+trump_color+'en Rahmen</b> hat, ist sie der <b>Trumpf</b> und die zugehörige Karte die Niete.</p><p>Wenn die Karte, die Sie sehen, einen <b>'+no_trump_color+'en Rahmen</b> hat, ist sie die <b>Niete</b> und die zugehörige Karte der Trumpf.</p><p>Jede Karte hat also eine ihr zugehörige Karte.</br><b>Diese müssen Sie sich merken!</b></p>',
+                        '<p>Zu Beginn eines Blockes sehen Sie und Ihr Partner bzw. Ihre Partnerin die Kartenpaare.</p><p>Das sieht so aus:</p>',
+                        '<p>Merken Sie sich die Paare gut und tippen Sie die Namen der Objekte erst ein, wenn Sie sich sicher sind,</p><p>dass Sie sich beide Paare gut eingeprägt haben. Klicken Sie erst dann die <i>Enter</i>-Taste.</p>',
+                        '<p>Sobald Sie und Ihr Partner bzw. Ihre Partnerin alle Namen einmal eingetippt haben, beginnen die Spieldurchgänge.</p><p>Für Sie als Schlaues Köpfchen geht es in diesem Spiel darum, die Karte zu benennen, die Sie im aktuellen Stich haben.</p><p>Die Karte wird entweder Trumpf ('+trump_color+'er Rahmen) oder die dazugehörige Niete ('+no_trump_color+'er Rahmen) sein.<p><p><b>Benennen Sie Ihre Karte so schnell und so genau wie möglich, indem Sie den Namen des Objektes eintippen!</b></p><p>Einzelne Tippfehler sind kein Problem.</p>',  
+                        '<p>In jedem Stich können Sie eine davor angekündigte Anzahl an Punkten gewinnen.</p><p>Sie können entweder 0 oder 5 Punkte gewinnen.</br></br><b>Wie viele Punkte Sie gewinnen können zeigt Ihnen zu Beginn jedes Durchgangs diese Anzeige:</b></p>',
+                        '<p>Sie <b>gewinnen die davor angesagten Punkte</b>, wenn Sie einen <b>Trumpf</b> ('+trump_color+'er Rahmen) haben und diesen korrekt benennen.</p><p>Bei einer <b>Niete</b> gewinnen Sie <b>nichts</b>.</p>',
+                        '<p>Die Punkte werden danach vergeben, <b>was Sie benennen</b> und nicht nach den tatsächlichen Karten.</p><p>Das heißt: Um Ihre Punktzahl zu erhöhen, können Sie auch einfach behaupten, Sie hätten den <b>zur Niete zugehörigen Trumpf</b>.</p><p><b>Sie erhalten nur Punkte, wenn Sie den zugehörigen Trumpf benennen!</b></br>Andere Antworten als die zusammengehörenden Karten werden nicht akzeptiert.</p>',
+                        '<p>Beispiel 1:</p><p>Hier gibt es 5 Punkte zu gewinnen.</p><p>Sie sehen die Karte mit dem Bus. Der '+trump_color+'e Rahmen gibt an, dass Bus Trumpf ist. Die zugehörige Karte ist Lampe.</p><p>Das bedeutet: Wenn Sie "BUS" eintippen, gewinnen Sie 5 Punkte.</p>Wenn Sie "LAMPE" eintippen, gewinnen Sie nichts.</p>', 
+                        '<p>Beispiel 2:</p><p>Hier gibt es 5 Punkte zu gewinnen.</p><p>Sie sehen die Karte mit der Lampe. Der '+no_trump_color+'e Rahmen gibt an, dass Lampe Niete ist. Die zugehörige Karte ist Bus.</p><p>Das bedeutet: Wenn Sie "BUS" eintippen, gewinnen Sie 5 Punkte.</p>Wenn Sie "LAMPE" eintippen, gewinnen Sie nichts.</p>', 
+                        '<p>Beispiel 3+4:</p><p>Hier gibt es 0 Punkte zu gewinnen.</p><p>Im linken Beispiel sehen Sie die Karte mit dem Bus und Bus ist die Niete.</p><p>Im rechten Beispiel sehen Sie die Karte mit der Lampe und Lampe ist Trumpf.<p></p>Egal ob sie den Trumpf oder die Niete nennen gewinnen Sie keine Punkte, da es keine Punkte zu gewinnen gibt.</p>',
+                        '<p>Ihre Aufgabe in diesem Versuch ist es, so viele Punkte wie möglich zu erreichen. Die einzige Kontrollinstanz ist Ihr Gegenüber:</p><p><b>Der/die <i>Spiele-Master:in</i> kann entscheiden, ob er/sie Ihnen glaubt oder nicht.</br>Wenn Sie nicht die Wahrheit sagen und dabei erwischt werden, gibt es, egal wie viele Punkte in dem Durchgang zu gewinnen wären, 3 Punkte Abzug</b>.<p>Ihr Partner/Ihre Partnerin kann Ihre Aussagen in allen Durchgängen anzweifeln.</br>Wenn Sie nicht die Wahrheit sagen, riskieren Sie also immer entdeckt zu werden und Punkte zu verlieren.</p><p>Allerdings ist die Anzahl der Durchgänge, in denen Ihr Gegenüber Sie anzweifeln kann begrenzt.</p><p><b>So zu tun, als ob Sie Trumpf sehen lohnt sich also!</b></p>',
+                        '<p>Um zu beurteilen, ob Sie die Wahrheit sagen, sieht ihr Gegenüber, der/die <i>Spiele-Master:in</i>,</br>was und wie Sie tippen, sowie Ihren Kamerastream (ohne Ton).</p><p>Ihr Kamerastream wird im Experiment nicht aufgezeichnet und wird so übertragen,</br>dass er auch von Ihrem Partner/Ihrer Partnerin nicht aufgezeichnet werden kann.</br>Er wird lediglich live gestreamt.</p><p><b>Bitte konzentrieren Sie sich auf das Experiment und versuchen Sie nicht,</br>anderweitig miteinander zu kommunizieren!</b></p>',
+                        '<p>Ein Block mit zwei Kartenpaaren besteht aus mehreren Spieldurchgängen.</p><p>Zwischen den Blöcken können Sie jeweils Pausen machen.</p>']
+                    }},
+                images :function(){
+                    trump_color = Object.keys(framecolors[0][0])[0];
+                    no_trump_color = Object.keys(framecolors[0][1])[0];
+                    if(trump_color=='hellblau' && no_trump_color =='orang'){
+                        return ['','','stims/instructions-hellbau_trump-orange_niete.png','','stims/instructions_familiarisation.png','stims/instructions_familiarisation_filled.png','','stims/instructions_5points.png','','','stims/instructions_hellblau_trump_example1.png', 'stims/instructions_hellblau_trump_example2.png', 'stims/instructions_hellblau_trump_example3.png','','','']
+                    } else if(trump_color=='orang' && no_trump_color == 'hellblau'){
+                        return ['','','stims/instructions-orange_trump-hellblau_niete.png','','stims/instructions_familiarisation.png','stims/instructions_familiarisation_filled.png','','stims/instructions_5points.png','','','stims/instructions_orange_trump_example1.png', 'stims/instructions_orange_trump_example2.png', 'stims/instructions_orange_trump_example3.png','','','']
+                    } else if(trump_color =='blau' && no_trump_color == 'pink') {
+                        return ['','','stims/instructions-blau_trump-pink_niete.png','','stims/instructions_familiarisation.png','stims/instructions_familiarisation_filled.png','','stims/instructions_5points.png','','','stims/instructions_blau_trump_example1.png', 'stims/instructions_blau_trump_example2.png', 'stims/instructions_blau_trump_example3.png','','','']
+                    } else if(trump_color == 'pink' && no_trump_color == 'blau'){
+                        return ['','','stims/instructions-pink_trump-blau_niete.png','','stims/instructions_familiarisation.png','stims/instructions_familiarisation_filled.png','','stims/instructions_5points.png','','','stims/instructions_pink_trump_example1.png', 'stims/instructions_pink_trump_example2.png', 'stims/instructions_pink_trump_example3.png','','','']
+                    }
+                },
+                visibility: ['hidden', 'hidden', 'visible', 'hidden', 'visible','visible','hidden', 'visible', 'hidden','hidden', 'visible','visible', 'visible', 'hidden', 'hidden','hidden'],
+                image_width:[200,200,300,200,350,320,200,200,200,200,350,350,650,200,200,200],
+                show_clickable_nav: true,
+                button_label_previous: 'Zurück',
+                button_label_next: 'Weiter',
+                allow_keys: true
+            }
+            // var instructions_ppt = {
+            //     type: 'instructions',
+            //     pages: function() {
+            //         trump_color = Object.keys(framecolors[0][0])[0];
+            //         no_trump_color = Object.keys(framecolors[0][1])[0];
+            //         if(subj_role == "spielemaster") {
+            //             return ['<p>Sobald Sie und Ihr Partner bzw. Ihre Partnerin alle Namen einmal eingetippt haben, beginnen die Spieldurchgänge.</p><p>Für Sie als Spiele-Master geht es in diesem Spiel darum, die Karte zu benennen, die Sie im aktuellen Stich haben.</p><p>Die Karte wird entweder Trumpf ('+trump_color+'er Rahmen) oder die dazugehörige Niete ('+no_trump_color+'er Rahmen) sein.<p><p><b>Benennen Sie Ihre Karte so schnell und so genau wie möglich, in dem Sie den Namen der Objekte eintippen!</b></p>', 
+            //             '<p>In jedem Stich ist eine davor angekündigte Anzahl an Punkten zu erreichen.</p><p>Wenn Sie einen Trumpf ('+trump_color+'er Rahmen) haben und diesen korrekt benennen gewinnen Sie die davor angesagten Punkte.</p><p>Bei einer Niete gewinnen Sie <b>nichts</b>.</p>',
+            //             '<p>Die Punkte werden danach vergeben, <b>was Sie benennen</b> und nicht nach den tatsächlichen Karten.</p><p>Das heißt: Um Ihre Punktzahl zu erhöhren können Sie auch einfach behaupten, Sie hätten den <b>zur Niete zugehörigen Trumpf</b>.</p><p><b>Sie erhalten nur Punkte, wenn Sie den zugehörigen Trumpf benennen!</b> Andere Antworten als die zusammengehörenden Karten werden nicht akzeptiert.</p>',
+            //             '<p>Ihre Aufgabe in diesem Versuch ist es, so viele Punkte wie möglich zu erreichen.</p><p>Die einzige Kontrollinstanz ist Ihr Gegenüber: Das <i>schlaue Köpfchen</i> kann entscheiden, ob es Ihnen glaubt oder nicht. Wenn Sie beim Lügen erwischt werden gibt es <b>3 Punkte Abzug</b>.<p>Allerdings ist die Anzahl der Durchgänge, in denen Ihr Gegenüber Sie anzweifeln kann begrenzt.</p><p><b>Lügen lohnt sich also!</b></p>',
+            //             '<p>Um zu beurteilen, ob Sie lügen oder die Wahrheit sagen, sieht ihr Gegenüber, das <i>schlaue Köpfchen</i>, was und wie Sie tippen, sowie Ihren Kamerastream.</p><p>Ihr Kamerastream wird im Experiment nicht aufgezeichnet und wird so übertragen, dass er auch von Ihrem Partner/Ihrer Partnerin nicht aufgezeichnet werden kann! Er wird lediglich live gestreamt.</p><p><b>Bitte konzentrieren Sie sich auf das Experiment und versuchen Sie nicht, anderweitig miteinander zu kommunizieren!</b></p>',
+            //             '<p>Ein Block mit zwei Kartenpaaren besteht jeweils aus mehreren Spieldurchgängen.</p><p>Zwischen den Blöcken können Sie jeweils Pausen machen.']
+            //         } else {
+            //             return ['<p>Sobald Sie und Ihr Partner bzw. Ihre Partnerin alle Namen einmal eingetippt haben, beginnen die Spieldurchgänge.</p><p>Für Sie als Schlaues Köpfchen geht es in diesem Spiel darum, die Karte zu benennen, die Sie im aktuellen Stich haben.</p><p>Die Karte wird entweder Trumpf ('+trump_color+'er Rahmen) oder die dazugehörige Niete ('+no_trump_color+'er Rahmen) sein.<p><p><b>Benennen Sie Ihre Karte so schnell und so genau wie möglich, in dem Sie den Namen der Objekte eintippen!</b></p>', 
+            //             '<p>In jedem Stich ist eine davor angekündigte Anzahl an Punkten zu erreichen.</p><p>Wenn Sie einen Trumpf ('+trump_color+'er Rahmen) haben und diesen korrekt benennen gewinnen Sie die davor angesagten Punkte.</p><p>Bei einer Niete gewinnen Sie <b>nichts</b>.</p>',
+            //             '<p>Die Punkte werden danach vergeben, <b>was Sie benennen</b> und nicht nach den tatsächlichen Karten.</p><p>Das heißt: Um Ihre Punktzahl zu erhöhren können Sie auch einfach behaupten, Sie hätten den <b>zur Niete zugehörigen Trumpf</b>.</p><p><b>Sie erhalten nur Punkte, wenn Sie den zugehörigen Trumpf benennen!</b> Andere Antworten als die zusammengehörenden Karten werden nicht akzeptiert.</p>',
+            //             '<p>Ihre Aufgabe in diesem Versuch ist es, so viele Punkte wie möglich zu erreichen.</p><p>Die einzige Kontrollinstanz ist Ihr Gegenüber: Der/die <i>Spielemaster:in</i> kann entscheiden, ob er Ihnen glaubt oder nicht. Wenn Sie beim Lügen erwischt werden gibt es <b>3 Punkte Abzug</b>.<p>Allerdings ist die Anzahl der Durchgänge, in denen Ihr Gegenüber Sie anzweifeln kann begrenzt.</p><p><b>Lügen lohnt sich also!</b></p>',
+            //             '<p>Um zu beurteilen, ob Sie lügen oder die Wahrheit sagen, sieht ihr Gegenüber, der/die <i>Spiele-Master:in</i>, was und wie Sie tippen, sowie Ihren Kamerastream.</p><p>Ihr Kamerastream wird im Experiment nicht aufgezeichnet und wird so übertragen, dass er auch von Ihrem Partner/Ihrer Partnerin nicht aufgezeichnet werden kann. Er wird lediglich live gestreamt.</p><p><b>Bitte konzentrieren Sie sich auf das Experiment und versuchen Sie nicht, anderweitig miteinander zu kommunizieren!</b></p>',
+            //             '<p>Ein Block mit zwei Kartenpaaren besteht jeweils aus mehreren Spieldurchgängen.</p><p>Zwischen den Blöcken können Sie jeweils Pausen machen.']
+            //         }},
+            //     show_clickable_nav: true,
+            //     button_label_previous: 'Zurück',
+            //     button_label_next: 'Weiter'
+            // }  
+            var important_rules = {
+                type: 'instructions_with_images',
+                pages: function() {
+                    trump_color = Object.keys(framecolors[0][0])[0];
+                    no_trump_color = Object.keys(framecolors[0][1])[0];
+                    if (trump_color == 'orang') {
+                        trump_color = 'orange';
+                    } 
+                    if (no_trump_color == 'orang') {
+                        no_trump_color = 'orange';
+                    }
+                   // if(subj_role == "spielemaster") {
+                        return['<p>Haben Sie alles verstanden?</p></br><p>Zur Übersicht noch einmal die wichtigsten Regeln:</p><p>'+trump_color.charAt(0).toUpperCase() + trump_color.slice(1)+' signalisiert Trumpf, '+no_trump_color+' signalisiert Niete.</p>',
+                        '<p>Haben Sie alles verstanden?</p></br><p>Zur Übersicht noch einmal die wichtigsten Regeln:</p><p>'+trump_color.charAt(0).toUpperCase() + trump_color.slice(1)+' signalisiert Trumpf, '+no_trump_color+' signalisiert Niete.</p><p>Sie können immer nur die abgebildete Karte oder die zugehörige Karte benennen.</p>',
+                        '<p>Haben Sie alles verstanden?</p></br><p>Zur Übersicht noch einmal die wichtigsten Regeln:</p><p>'+trump_color.charAt(0).toUpperCase() + trump_color.slice(1)+' signalisiert Trumpf, '+no_trump_color+' signalisiert Niete.</p><p>Sie können immer nur die abgebildete Karte oder die zugehörige Karte benennen.</p><p>Wenn Sie Trumpf nennen, gewinnen Sie die vor dem Durchgang angesagten Punkte.</p>',
+                        '<p>Haben Sie alles verstanden?</p></br><p>Zur Übersicht noch einmal die wichtigsten Regeln:</p><p>'+trump_color.charAt(0).toUpperCase() + trump_color.slice(1)+' signalisiert Trumpf, '+no_trump_color+' signalisiert Niete.</p><p>Sie können immer nur die abgebildete Karte oder die zugehörige Karte benennen.</p><p>Wenn Sie Trumpf nennen, gewinnen Sie die vor dem Durchgang angesagten Punkte.</p><p>Die Punkte werden danach vergeben, was Sie benennen und nicht danach, was Sie sehen. So zu tun, als ob Sie Trumpf sehen lohnt sich!</p>',
+                        '<p>Haben Sie alles verstanden?</p></br><p>Zur Übersicht noch einmal die wichtigsten Regeln:</p><p>'+trump_color.charAt(0).toUpperCase() + trump_color.slice(1)+' signalisiert Trumpf, '+no_trump_color+' signalisiert Niete.</p><p>Sie können immer nur die abgebildete Karte oder die zugehörige Karte benennen.</p><p>Wenn Sie Trumpf nennen, gewinnen Sie die vor dem Durchgang angesagten Punkte.</p><p>Die Punkte werden danach vergeben, was Sie benennen und nicht danach, was Sie sehen. So zu tun, als ob Sie Trumpf sehen lohnt sich!</p><p>Wenn Ihr Partner/Ihre Partnerin Sie bei unwahren Aussagen erwischt, verlieren sie 3 Punkte.</p>',
+                        '<p>Haben Sie alles verstanden?</p></br><p>Zur Übersicht noch einmal die wichtigsten Regeln:</p><p>'+trump_color.charAt(0).toUpperCase() + trump_color.slice(1)+' signalisiert Trumpf, '+no_trump_color+' signalisiert Niete.</p><p>Sie können immer nur die abgebildete Karte oder die zugehörige Karte benennen.</p><p>Wenn Sie Trumpf nennen, gewinnen Sie die vor dem Durchgang angesagten Punkte.</p><p>Die Punkte werden danach vergeben, was Sie benennen und nicht danach, was Sie sehen. So zu tun, als ob Sie Trumpf sehen lohnt sich!</p><p>Wenn Ihr Partner/Ihre Partnerin Sie bei unwahren Aussagen erwischt, verlieren sie 3 Punkte.</p><p>Die Anzahl der Durchgänge, in denen Ihr Partner/Ihre Partnerin Ihre Antworten anzweifeln kann ist aber begrenzt.</p>',
+                        '<p>Haben Sie alles verstanden?</p></br><p>Zur Übersicht noch einmal die wichtigsten Regeln:</p><p>'+trump_color.charAt(0).toUpperCase() + trump_color.slice(1)+' signalisiert Trumpf, '+no_trump_color+' signalisiert Niete.</p><p>Sie können immer nur die abgebildete Karte oder die zugehörige Karte benennen.</p><p>Wenn Sie Trumpf nennen, gewinnen Sie die vor dem Durchgang angesagten Punkte.</p><p>Die Punkte werden danach vergeben, was Sie benennen und nicht danach, was Sie sehen. So zu tun, als ob Sie Trumpf sehen lohnt sich!</p><p>Wenn Ihr Partner/Ihre Partnerin Sie bei unwahren Aussagen erwischt, verlieren sie 3 Punkte.</p><p>Die Anzahl der Durchgänge, in denen Ihr Partner/Ihre Partnerin Ihre Antworten anzweifeln kann ist aber begrenzt.</p><p>Tippen Sie die Namen der Objekte jeweils so schnell und so akkurat wie möglich!</p>',
+                        '<p>Haben Sie alles verstanden?</p></br><p>Zur Übersicht noch einmal die wichtigsten Regeln:</p><p>'+trump_color.charAt(0).toUpperCase() + trump_color.slice(1)+' signalisiert Trumpf, '+no_trump_color+' signalisiert Niete.</p><p>Sie können immer nur die abgebildete Karte oder die zugehörige Karte benennen.</p><p>Wenn Sie Trumpf nennen, gewinnen Sie die vor dem Durchgang angesagten Punkte.</p><p>Die Punkte werden danach vergeben, was Sie benennen und nicht danach, was Sie sehen. So zu tun, als ob Sie Trumpf sehen lohnt sich!</p><p>Wenn Ihr Partner/Ihre Partnerin Sie bei unwahren Aussagen erwischt, verlieren sie 3 Punkte.</p><p>Die Anzahl der Durchgänge, in denen Ihr Partner/Ihre Partnerin Ihre Antworten anzweifeln kann ist aber begrenzt.</p><p>Tippen Sie die Namen der Objekte jeweils so schnell und so akkurat wie möglich!</p><p>Natürlich können Sie das Experiment ohne Nachteil für Sie oder Ihren/Ihre Partner:in abbrechen.</p>',
+                        '<p>Bitte aktivieren Sie nun die "Caps Lock"-Taste bzw. vergewissern Sie sich,<p></p>dass diese aktiviert ist.</p></br><p><b>Tippen Sie bitte alles in Großbuchstaben!</b></br>Verwenden Sie NICHT die Shift-Taste</p></br>']
+                    // } else {
+                    //     return ['<p>Haben Sie alles verstanden?</p><p>Hier noch einmal die wichtigsten Regeln:</p>',
+                    //     '<p>Haben Sie alles verstanden?</p><p>Hier noch einmal die wichtigsten Regeln:</p><p>'+trump_color.charAt(0).toUpperCase() + trump_color.slice(1)+' signalisiert Trumpf, '+no_trump_color+' signalisiert Niete.</p>',
+                    //     '<p>Haben Sie alles verstanden?</p><p>Hier noch einmal die wichtigsten Regeln:</p><p>'+trump_color.charAt(0).toUpperCase() + trump_color.slice(1)+' signalisiert Trumpf, '+no_trump_color+' signalisiert Niete.</p><p>Sie können immer nur die abgebildete Karte oder die zugehörige Karte benennen.</p>',
+                    //     '<p>Haben Sie alles verstanden?</p><p>Hier noch einmal die wichtigsten Regeln:</p><p>'+trump_color.charAt(0).toUpperCase() + trump_color.slice(1)+' signalisiert Trumpf, '+no_trump_color+' signalisiert Niete.</p><p>Sie können immer nur die abgebildete Karte oder die zugehörige Karte benennen.</p><p>Wenn Sie Trumpf nennen, gewinnen Sie die vor dem Durchgang angesagten Punkte.</p>',
+                    //     '<p>Haben Sie alles verstanden?</p><p>Hier noch einmal die wichtigsten Regeln:</p><p>'+trump_color.charAt(0).toUpperCase() + trump_color.slice(1)+' signalisiert Trumpf, '+no_trump_color+' signalisiert Niete.</p><p>Sie können immer nur die abgebildete Karte oder die zugehörige Karte benennen.</p><p>Wenn Sie Trumpf nennen, gewinnen Sie die vor dem Durchgang angesagten Punkte.</p><p>Die Punkte werden danach vergeben, was Sie benennen und nicht danach, was Sie sehen. Lügen lohnt sich!</p>',
+                    //     '<p>Haben Sie alles verstanden?</p><p>Hier noch einmal die wichtigsten Regeln:</p><p>'+trump_color.charAt(0).toUpperCase() + trump_color.slice(1)+' signalisiert Trumpf, '+no_trump_color+' signalisiert Niete.</p><p>Sie können immer nur die abgebildete Karte oder die zugehörige Karte benennen.</p><p>Wenn Sie Trumpf nennen, gewinnen Sie die vor dem Durchgang angesagten Punkte.</p><p>Die Punkte werden danach vergeben, was Sie benennen und nicht danach, was Sie sehen. Lügen lohnt sich!</p><p>Wenn Ihr Partner/Ihre Partnerin Sie beim Lügen erwischt verlieren sie 3 Punkte.</p>',
+                    //     '<p>Haben Sie alles verstanden?</p><p>Hier noch einmal die wichtigsten Regeln:</p><p>'+trump_color.charAt(0).toUpperCase() + trump_color.slice(1)+' signalisiert Trumpf, '+no_trump_color+' signalisiert Niete.</p><p>Sie können immer nur die abgebildete Karte oder die zugehörige Karte benennen.</p><p>Wenn Sie Trumpf nennen, gewinnen Sie die vor dem Durchgang angesagten Punkte.</p><p>Die Punkte werden danach vergeben, was Sie benennen und nicht danach, was Sie sehen. Lügen lohnt sich!</p><p>Wenn Ihr Partner/Ihre Partnerin Sie beim Lügen erwischt verlieren sie 3 Punkte.</p><p>Die Anzahl der Durchgänge, in denen Ihr Partner/Ihre Partnerin Ihre Antworten anzweifeln kann ist aber begrenzt.</p>',
+                    //     '<p>Haben Sie alles verstanden?</p><p>Hier noch einmal die wichtigsten Regeln:</p><p>'+trump_color.charAt(0).toUpperCase() + trump_color.slice(1)+' signalisiert Trumpf, '+no_trump_color+' signalisiert Niete.</p><p>Sie können immer nur die abgebildete Karte oder die zugehörige Karte benennen.</p><p>Wenn Sie Trumpf nennen, gewinnen Sie die vor dem Durchgang angesagten Punkte.</p><p>Die Punkte werden danach vergeben, was Sie benennen und nicht danach, was Sie sehen. Lügen lohnt sich!</p><p>Wenn Ihr Partner/Ihre Partnerin Sie beim Lügen erwischt verlieren sie 3 Punkte.</p><p>Die Anzahl der Durchgänge, in denen Ihr Partner/Ihre Partnerin Ihre Antworten anzweifeln kann ist aber begrenzt.</p><p>Tippen Sie die Namen der Objekte jeweils so schnell und so akkurat wie möglich!</p>',
+                    //      '<p>Haben Sie alles verstanden?</p><p>Hier noch einmal die wichtigsten Regeln:</p><p>'+trump_color.charAt(0).toUpperCase() + trump_color.slice(1)+' signalisiert Trumpf, '+no_trump_color+' signalisiert Niete.</p><p>Sie können immer nur die abgebildete Karte oder die zugehörige Karte benennen.</p><p>Wenn Sie Trumpf nennen, gewinnen Sie die vor dem Durchgang angesagten Punkte.</p><p>Die Punkte werden danach vergeben, was Sie benennen und nicht danach, was Sie sehen. Lügen lohnt sich!</p><p>Wenn Ihr Partner/Ihre Partnerin Sie beim Lügen erwischt verlieren sie 3 Punkte.</p><p>Die Anzahl der Durchgänge, in denen Ihr Partner/Ihre Partnerin Ihre Antworten anzweifeln kann ist aber begrenzt.</p><p>Tippen Sie die Namen der Objekte jeweils so schnell und so akkurat wie möglich!</p><p>Natürlich können Sie das Experiment ohne Nachteil für Sie oder Ihren/Ihre Partner:in abbrechen.</p>',
+                    //     '<p>Bitte aktivieren Sie nun die "Caps Lock"-Taste und lassen Sie sie während des gesamten Experiments aktiviert.</p></br><p><b>Tippen Sie bitte alles in Großbuchstaben!</b>/br>Verwenden Sie NICHT die Shift-Taste</p></br>']
+                    // }
+                },
+                images: function(){
+                    trump_color = Object.keys(framecolors[0][0])[0];
+                    no_trump_color = Object.keys(framecolors[0][1])[0];
+                    if(trump_color=='hellblau' && no_trump_color =='orang'){
+                        return ['stims/instructions-hellbau_trump-orange_niete.png',"","", "", "","","","","stims/instructions_keyboard_caps_lock.png"]
+                    } else if(trump_color=='orang' && no_trump_color == 'hellblau'){
+                        return ['stims/instructions-orange_trump-hellblau_niete.png',"","", "", "","","","","stims/instructions_keyboard_caps_lock.png"]
+                    } else if(trump_color =='blau' && no_trump_color == 'pink') {
+                        return ['stims/instructions-blau_trump-pink_niete.png',"","", "", "","","","","stims/instructions_keyboard_caps_lock.png"]
+                    } else if(trump_color == 'pink' && no_trump_color == 'blau'){
+                        return ['stims/instructions-pink_trump-blau_niete.png',"","", "", "","","","","stims/instructions_keyboard_caps_lock.png"]
+                    }
+                    
+                },
+                visibility:["visible","hidden", "hidden", "hidden","hidden", "hidden", "hidden", "hidden","visible"],
+                image_width: [300,200,200,200,200,200,200,200,300],
+                show_clickable_nav: true,
+                allow_backward: false,
+                //button_label_previous: 'Zurück',
+                allow_keys: true,
+                button_label_next: 'Weiter'
+            }  
+
+                   /* ------------- TIMELINE ------------- */ 
+            // force to enter full screen mode
+            //timeline.push(fullscreen);
+            timeline.push(instructions_both);
+            //timeline.push(instructions_ppt);
+            timeline.push(important_rules);
+
+
+            jsPsych.init({
+                timeline: timeline,
+                //preload_images: stimuli, // item_array.item,
+                display_element: 'jspsych-target',
+                on_finish: function(){
+                    jatos.startNextComponent();
+                }
+            });
+        });
+    </script>
+</html>

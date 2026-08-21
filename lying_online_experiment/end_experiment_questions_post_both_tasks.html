@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="de" class="notranslate" translate="no"> 
+    <head>
+        <title>Online Studie</title>
+        <!-- Authors: Kirsten Stark
+            Description: In this components, the participant replies to questions about the experiment 
+            (whether they had a specific strategy, how much they liked the task, how motivated they 
+            were) and rated their current mood. The component is run after the card game and the 
+            control memory task are completed.
+            License: MIT -->
+        <meta charset="utf-8">
+        <!--script src="https://ajax.googleapis.com/ajax/libs/jquery/3.2.1/jquery.min.js"></script-->
+        <!-- Plugins required to run experiment -->
+		<script src="jatos.js"></script>
+    <script src="jspsych-6.3.1/jspsych.js"></script>
+    <!-- <script src="jspsych-6.3.1/plugins/jspsych-instructions.js"></script> -->
+		<script src="jspsych-6.3.1/plugins/jspsych-survey-text.js"></script>
+		<script src="jspsych-6.3.1/plugins/jspsych-survey-multi-choice.js"></script>
+    <script src="custom-plugins/jspsych-html-slider-response.js"></script>
+    <link href="jspsych-6.3.1/css/jspsych.css" rel="stylesheet"></link>
+  </head>
+  <script>
+
+    var experiment_questions_strategy = {
+       type: "survey-text",
+       questions: [{prompt: "Hatten Sie eine Strategie, um die Täuschungsaufgabe erfolgreicher zu lösen?",name: 'strategy', rows: 5, columns: 60, placeholder: "Stichworte sind in Ordnung.", required: false}],
+       button_label: "Weiter",
+       preamble: '',
+       data:{
+        scale: "study_strategy_deception_task: Hatten Sie eine Strategie, um die Täuschungsaufgabe erfolgreicher zu lösen?"}};
+    var experiment_questions_liking = {
+      type: 'html-slider-response',
+      stimulus: 'Hat Ihnen die Aufgabe Spaß gemacht?',
+      labels: ['Nein', 'Ja'],
+      button_label: 'Weiter',
+      min: 0, 
+      max: 100, 
+      start: 50,
+      scale_width: 10,
+      data:{scale: "liking_task: Hat Ihnen die Aufgabe Spaß gemacht? nein ... ja" },
+      require_movement:true,
+      on_finish:function(trialdata){
+       jsPsych.data.addDataToLastTrial(trialdata); 
+     }};
+    var vams_mood_valence = {
+      type: 'html-slider-response',
+      stimulus: 'Momentan fühle ich mich...',
+      labels: ['sehr schlecht', 'sehr gut'],
+      button_label: 'Weiter',
+      min: 0, 
+      max: 10, 
+      start: 5,
+      scale_width: 10,
+      data:{scale: "VAMS_sehr schlecht_sehr gut: Slider 0-10" },
+      require_movement:true,
+      on_finish:function(trialdata){
+       jsPsych.data.addDataToLastTrial(trialdata); 
+     }
+   }
+   var vams_mood_arousal = {
+      type: 'html-slider-response',
+      stimulus: 'Momentan fühle ich mich...',
+      labels: ['ruhig', 'erregt'],
+      button_label: 'Weiter',
+      min: 0, 
+      max: 10, 
+      start: 5,
+      scale_width: 10,
+      data:{scale: "VAMS_ruhig_erregt: Slider 0-10" },
+      require_movement:true,
+      on_finish:function(trialdata){
+       jsPsych.data.addDataToLastTrial(trialdata); 
+     }
+   }
+   var experiment_motivation = {
+      type: 'html-slider-response',
+      stimulus: 'Wie motiviert waren Sie, die Aufgabe gut zu bearbeiten?',
+      labels: ['gar nicht', 'sehr'],
+      button_label: 'Weiter',
+      min: 0, 
+      max: 100, 
+      start: 50,
+      scale_width: 10,
+      data:{scale: "task_motivation: Wie motiviert waren Sie, die Aufgabe gut zu bearbeiten? gar nicht ... sehr" },
+      require_movement:true,
+      on_finish:function(trialdata){
+       jsPsych.data.addDataToLastTrial(trialdata); 
+     }
+   }
+ 
+
+jatos.onLoad(function() {
+  subjectID = jatos.studyResultId;
+      jsPsych.init({
+         timeline: [experiment_questions_strategy, experiment_questions_liking,vams_mood_valence, vams_mood_arousal, experiment_motivation],//, experiment_feeling_lying],
+        //  [experiment_questions_instructions, experiment_questions_aim, experiment_questions_something_notable, experiment_questions_strategy, experiment_questions_liking, vams_mood],
+        on_finish: function(){
+          jsPsych.data.addProperties({
+                        subject: subjectID,
+                        task_order: jatos.studySessionData.task_order
+                    });
+          var results_csv = jsPsych.data.get().csv();
+          var promise2 = jatos.uploadResultFile(results_csv, "Id_" + subjectID +"_end_experiment_questions_post_both_tasks.csv");
+          jatos.startNextComponent();
+        }});
+});
+  </script>
+  <body></body>
+
+
+
+  </html>

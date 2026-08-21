@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="de" class="notranslate" translate="no"> 
+    <head>
+        <title>Online Studie</title>
+            <!-- Authors: Kirsten Stark, adapted from Roger Hauber and Annika Just
+                  (https://github.com/roger-hauber/social_context_online)
+            Description: In this component, the participant receives instructions about the upcoming card game.
+            License: MIT -->
+        <meta charset="utf-8">
+
+        <!-- <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.2.1/jquery.min.js"></script> -->
+
+
+
+        <!-- Plugins required to run experiment -->
+
+		<script src="jatos.js"></script>
+    <script src="jspsych-6.3.1/jspsych.js"></script>
+    <script src="jspsych-6.3.1/plugins/jspsych-preload.js"></script> <!--Plugin to preload media files-->
+    <script src="jspsych-6.3.1/plugins/jspsych-instructions.js"></script>
+		<script src="jspsych-6.3.1/plugins/jspsych-survey-text.js"></script>
+		<script src="jspsych-6.3.1/plugins/jspsych-survey-multi-choice.js"></script>
+    <script src="custom-plugins/jspsych-html-slider-response.js"></script>
+    <script src="custom-plugins/jspsych-survey-image-choice.js"></script>
+    <link href="jspsych-6.3.1/css/jspsych.css" rel="stylesheet"></link>
+    <link rel="stylesheet" href="styles/partner_exp.css">
+  </head>
+
+  <body>
+    <div id="bottom_div">
+        <div style="position: relative; width: 70%; left: 15%;">
+          <div id="jspsych-target" style="float:center;">
+          <!--<p align="center">
+              <button id="start-button" onclick="style.display = 'none'"; margin-left:auto;margin-right:auto;display:block;margin-top:22%;margin-bottom:0%>Start Naming</button>
+          </p> -->
+      </div>
+      </div>
+    </div>
+  </body>
+
+  <script>
+
+  /* preload stimuli*/
+  var images = ['stims/IOS1g.png', 'stims/IOS2g.png', 'stims/IOS3g.png', 'stims/IOS4g.png', 'stims/IOS5g.png', 'stims/IOS6g.png', 'stims/IOS7g.png'];
+  var preload_media = {type: 'preload',
+                        //auto_preload: true,
+                        images: images,
+                        show_progress_bar: true
+                    }; 
+
+  var partner_instructions = {
+      type: "instructions",
+      pages: ["<center><p>Wir möchten wir Sie nun bitten, einige Fragen zu Ihrem Partner/Ihrer Partnerin zu beantworten.</br>"+
+      "Ihre Antworten werden vertraulich behandelt und nicht mit Ihrem/Ihrer Experimental-Partner:in geteilt.</p></center>"],
+      show_clickable_nav: true,
+      allow_keys: false,
+      button_label_next: "Weiter",
+      allow_backward: false
+  };
+
+  var partner_sympathy = {
+    type: 'html-slider-response',
+    stimulus:'Wie sympathisch fanden Sie Ihren/Ihre Partner:in?',
+    labels: ['unsympathisch', 'sympathisch'],
+    min: 0, 
+    max: 100, 
+    start: 50,
+    scale_width: 10,
+    button_label: 'Weiter',
+    require_movement:true,
+    data:{
+          scale: "partner_sympathy_post_game: Wie sympathisch fanden Sie Ihren/Ihre Partner:in? unsympathisch...sympathisch"
+      }
+  };
+
+  // include Neuro-bare minimum questionnaires
+
+  // var item_1_options = ["1. Ich hatte ihn/sie zuvor noch nie gesehen: Er/sie war für mich ein:e Fremde:r", "2. Ich hatte ihn/sie zuvor noch nie gesehen, er/sie kam mir aber vertraut vor", "3. Ich habe ihn/sie schomal gesehen, kenne ihn/sie aber nicht näher", "4. Ich kenne ihn/sie. Wir sind Bekannte.", "5. Ich kenne ihn/sie. Wir sind Freunde."];
+  var item_2_options = ["a", "b", "c", "d", "e", "f", "g"];
+  // var item_3_options = ["Ja", "Nein"];
+  timeline=[];
+
+
+  var IOS_scale = {
+    type: 'survey-image-choice',
+    title: " ",
+    questions: [
+      {prompt: "<p><b>Welches Bild beschreibt Ihre Beziehung zu Ihrem Partner/Ihrer Partnerin am besten?</b></p>Wählen Sie das intuitiv passendste Bild und klicken Sie den Kreis neben dem entsprechenden Buchstaben an.</p>", name: 'IoS scale', choices:[{options: item_2_options, stimuli: images}], required: true}
+    ],
+    data:{ scale: "IoS_scale_Bare_minimum (Aron et al., 1992)"}
+  };
+
+  var partner_situation_text = {
+    type: "survey-text",
+    questions: [{prompt: "Ist Ihnen an der Situation etwas aufgefallen und falls ja, was?</br>(Stichpunkte oder max. 1 Satz sind ausreichend)", name: 'partner_situation_text', rows: 5, columns: 60, placeholder: "Bitte nur Stichpunkte oder 1-2 Sätze",
+                required: true}],
+    button_label: "Weiter",
+    required: true,
+    preamble: '', 
+    data:{
+        scale: "partner_situation_text_post_gam: Ist Ihnen an der Situation etwas aufgefallen und falls ja, was?"
+    }
+  };
+
+  var partner_reality_doubts = {
+    type: 'html-slider-response',
+    stimulus: 'Hatten Sie Zweifel daran, dass Sie mit einer anderen Person verbunden sind?',
+    labels: ['nein', 'ja'],
+    min: 0, 
+    max: 100, 
+    start: 50,
+    scale_width: 10,
+    button_label: 'Weiter',
+    data:{
+          scale: "partner_reality_doubts_post_game: Hatten Sie Zweifel daran, dass Sie mit einer anderen Person verbunden sind? nein...ja"
+    },
+    require_movement:true
+  };
+
+
+
+jatos.onLoad(function() {
+  subjectID = jatos.studyResultId;
+      jsPsych.init({
+            // timeline of the ExPrak pilot study
+      	//timeline: [partner_sympathy, partner_competency, partner_interest, partner_team, partner_kompetitiv, partner_familiarity, IOS_scale, partner_info,  partner_aut,  partner_sit, partner_reality, conditional],
+            // timeline of the prolific study
+        timeline: [preload_media, partner_instructions,IOS_scale, partner_sympathy, partner_situation_text, partner_reality_doubts],
+            // in R, we will code partner reality as text box (partner_situation_text) plus partner_reality_doubts > 80
+        display_element: 'jspsych-target',
+        on_finish: function(){
+          jsPsych.data.addProperties({
+                        subject: subjectID,
+                        task_order: jatos.studySessionData.task_order
+                    });
+          var results_csv = jsPsych.data.get().csv();
+            //jatos.submitResultData(results_csv, jatos.startNextComponent);
+            var promise2 = jatos.uploadResultFile(results_csv, "Id_" +  subjectID +"_card_game_partner_questions_post_game.csv");
+            if(jatos.studySessionData.task_order == "cardgame-memorytask"){ 
+                // if card game was first, the memory task will follow now--> continue with transition block
+               jatos.startComponentByPos(15);//jatos.startComponent(124); // component transistion
+            } else if (jatos.studySessionData.task_order == "memorytask-cardgame") {
+                // if the memory task was first, the card game was the second task --> continue with end block
+                jatos.startComponentByPos(19);//.startComponent(87); // component end_demographics_additional_info
+            }
+        },
+        default_iti:250
+       });
+
+});
+  </script>
+
+
+
+  </html>

@@ -1,0 +1,258 @@
+<!doctype html>
+<html lang="de" class="notranslate" translate="no"> 
+    <head>
+        <title>Online Studie</title>
+            <!-- Authors: Kirsten Stark, header "myHeader" adapted from Roger Hauber and Annika Just
+                  (https://github.com/roger-hauber/social_context_online)
+            Description: In this component, the participant and their partner need to type four names
+                        of pictures one after the other, supposedly to ensure that the data transmission 
+                        works well. In reality, the partner behavior is simulated and the component 
+                        was created to increase the credibility of the social context. 
+            License: MIT -->
+        <meta charset="utf-8"; unicode-range="U+1E9E-1E9E">
+        <meta name="viewport" content="width=device-width">
+        <!-- Plugins required to run experiment -->
+        <script src="jatos.js"></script>
+        <link href="styles/app.css" rel="stylesheet" type="text/css">
+        <script src="jspsych-6.3.1/jspsych.js"></script>
+        <script src="jspsych-6.3.1/plugins/jspsych-preload.js"></script> <!--Plugin to preload media files-->
+        <script src="custom-plugins/jspsych-social-typing-test.js"></script>
+        <script src="jspsych-6.3.1/plugins/jspsych-html-keyboard-response.js"></script>
+        <link href="jspsych-6.3.1/css/jspsych.css" rel="stylesheet"></link>
+        <link rel="stylesheet" href="styles/partner_exp.css">
+     </head>
+
+    <body>
+    <div id= "myHeader" >
+        <div class="column">
+          <div class="vp_header">
+          <div class="vp_role_element">
+            <img id = "role_vp" src="stims/spielemaster_small.png" height=60px style="visibility: hidden;"/>
+           <!-- <div class="role-image" src='stims/spielemaster_title.png'>&nbsp;</div>-->
+          </div>
+          <div class="vp_avatar_element">
+            <div class="res-circle" id = "avatar_vp" style="visibility: hidden;">
+              <div class="circle-txt" id = "avatar_vp_text" style="visibility: hidden;"></div>
+            </div>
+          </div>
+          <div class = "vp_status_element">
+            <div id="vp_status">Ihr Status: <br><span id="status_color_vp" style="color: #1E1">Online</span>
+            </div>
+          </div>
+          </div>
+        </div>
+        <div class="column">
+        <div style="text-align: center; color: white">
+        ----  </div>
+      </div>
+      <div class="column" style="float:right;">
+        <div class="partner_header">
+            <div class = "partner_status_element">
+                <div id="partner_status">Partner Status: <br><span id= "status_color_part" style="color: #1E1">Online</span>
+                </div>
+            </div>
+
+            <div class="partner_avatar_element">
+                <div class="res-circle" id = "avatar_partner" style="visibility: hidden;">
+                <div class="circle-txt" id = "avatar_partner_text" style="visibility: hidden;">F</div>
+                </div>
+            </div>
+            <div class="partner_role_element">
+                <img id = "role_partner" src="stims/schlaueskoepfchen_small.png" height=60px style="visibility: hidden;" />
+            <!-- <div class="role-image" src='stims/spielemaster_title.png'>&nbsp;</div>-->
+            </div>
+      </div>
+    </div>
+    </div>
+        <div id="bottom_div">
+            <div id="jspsych-target" style="float:center;">
+            <!--<p align="center">
+                <button id="start-button" onclick="style.display = 'none'"; margin-left:auto;margin-right:auto;display:block;margin-top:22%;margin-bottom:0%>Start Naming</button>
+            </p> -->
+        </div>
+        </div>
+    </body>
+
+    <!-- DEFINE ACTUAL EXPERIMENTAL FLOW-->
+    <script>
+
+        /* ------------- ARRAYS ------------- */
+        /*Stimulus array - this needs to be customized for the actual stimuli*/
+        var item_array = [
+            {item: 'stims/car.png', block: 'naming_trial', object:'car', stim_num: '1', data: {test_part: 'naming_trial', object:'', file: 'car.png', pic: 'car', ID: '1'}},
+            {item: 'stims/elephant.png', block: 'naming_trial', object:'elephant', stim_num: '2', data: {test_part: 'naming_trial', object:'', file: 'elephant.png',  pic: 'elephant', ID: '2'}},
+            {item: 'stims/house.png', block: 'naming_trial', object:'house', stim_num: '3', data: {test_part: 'naming_trial', object:'', file: 'house.png', pic: 'house', ID: '3'}},
+            {item: 'stims/flower.png', block: 'naming_trial', object:'flower', stim_num: '4', data: {test_part: 'naming_trial', object:'', file: 'flower.png', pic: 'flower',  ID: '4'}},
+        ];
+            // Shuffle item order
+        item_array = item_array.sort(() => Math.random() - 0.5);
+
+
+        /* ------------- FLOW ELEMENTS ------------- */
+        /* Set main experiment variables */
+        var timeline = []; // Empty experiment timeline
+
+        /*preload media*/
+        var preload_media = {
+                        type: 'preload',
+                        auto_preload: true,
+                        images: ['stims/spielemaster_small.png', 'stims/schlaueskoepfchen_small.png',
+                                    'stims/car.png', 'stims/elephant.png', 'stims/house.png', 'stims/flower.png'],
+                        show_progress_bar: true
+        }; 
+
+        /* switch to fullscreen mode*/
+       /* var fullscreen = {
+            type: 'fullscreen',
+            fullscreen_mode: true,
+            message: '<p> Das Experiment wechselt in den Vollbild-Modus, sobald Sie auf den Button klicken</p>',
+            button_label: 'Weiter'
+        } */
+
+        /* define instructions */
+        var instructions = {
+            type: 'html-keyboard-response',
+            stimulus: `<p>Im Experiment werden Ihre getippten Antworten jeweils aneinander übertragen.</p>Bevor es mit dem eigentlichen Experiment 
+                losgeht, möchten wir daher nun als letztes noch überprüfen, </br>ob ihre getippten Antworten korrekt aneinander übertragen werden.</p>
+                <p>Dazu sehen Sie gleich vier Bilder. Ihre gemeinsame Aufgabe ist es, abwechselnd</br>die abgebildeten Objekte zu benennen, 
+                sodass <b>alle Objekte genau einmal</b> benannt wurden.</br>Sie sollten jeweils sehen, was die andere Person tippt.</p>
+                 <p>Ihre Eingabe können Sie jeweils mit der <b>Enter-Taste oder der Leertaste</b> bestätigen. </p>
+                <p>  --- </p>
+                <p>Drücken sie die Enter-Taste, um zu beginnen.</p>`,
+            choices: ['Enter']
+        }
+        // var comment =  function(){
+        //     text = prompt("Der Test ist beendet. Gab es irgendwelche Probleme?", "Alles in Ordnung..");
+        //     jsPsych.data.addDataToLastTrial({'text': text});
+        // };
+        var end = {
+            type: 'html-keyboard-response',
+            stimulus: `<p>Super, es scheint alles geklappt zu haben. </p>
+            <p> Im Experiment gleich sehen Sie nicht immer, was ihr:e Partner:in tippt. Manchmal sehen Sie nur, <i>dass</i> er/sie tippt. </p>
+            <p> </p> <p> Weiter mit Enter-Taste</p>`,
+            choices: ['Enter'],
+            on_finish: 
+                setTimeout(jsPsych.resumeExperiment, 30000)
+        }
+
+
+
+       /* ------------- TIMELINE ------------- */ 
+       // force to enter full screen mode
+       //timeline.push(fullscreen);
+       timeline.push(preload_media);
+       timeline.push(instructions);
+       
+       //for (var i = 0; i < item_array.length; i++) {
+           timeline.push(namingtrial = {
+                type: 'social-typing-test',
+                stimulus: ['stims/car.png', 'stims/elephant.png', 'stims/house.png', 'stims/flower.png'] , // item_array.item,
+                //stimulus_height: 200, 
+                //stimulus_width: 200,
+                maintain_aspect_ratio: true,
+               stim_name: ['Auto', 'Elefant', 'Haus', 'Blume'],
+               participant_name: function(){
+                   return(jatos.studySessionData.subj_name)
+               },
+               partner_name: function(){
+                   return(jatos.studySessionData.partner_name)
+               },
+                display_name: false,
+                text: 'Weiter mit Leerzeichen oder Enter-Taste',
+                corrections: true,
+                data: item_array.data, //jsPsych.timelineVariable("data"),
+               /* on_finish: function(data) {
+                    jsPsych.data.addDataToLastTrial(data);
+                }*/
+           });
+            //console.log('This was trial'+i);
+        //};
+        //timeline.push(comment)
+        timeline.push(end);
+
+
+        // jsPsych.init({
+        //     timeline: timeline,
+        //     preload_images: item_array.item,
+        //     display_element: 'jspsych-target',
+        //     on_finish: function(){
+        //         jsPsych.data.displayData();
+        //     }
+        //  });
+       
+        /* ------------- RUN TIMELINE ON JATOS ONLOAD ------------- */ 
+        //// ============= Functions for running the experiment ============= ////
+        jatos.onLoad(function(){
+            // set avatar settings
+            //add variables for name and role of participant, name of partner and the index indicating which partner to select from the study session data
+            //console.log(jatos.studySessionData.subj_name);
+            //console.log(jatos.studySessionData.subj_role);
+            var subj_name = jatos.studySessionData.subj_name[0];
+            var subj_role = jatos.studySessionData.subj_role;
+            var partner_name = jatos.studySessionData.partner_name;
+            var partner_index = jatos.studySessionData.partner_index; 
+            
+            var vp_avatar = document.getElementById("avatar_vp");
+            var vp_avatar_text = document.getElementById("avatar_vp_text");
+            var vp_role_image = document.getElementById("role_vp");
+            
+            //get the partner info from the JSON input 
+            var partner_info = jatos.studyJsonInput.partner_info; 
+            var partner_avatar = document.getElementById("avatar_partner");
+            var partner_avatar_text = document.getElementById("avatar_partner_text"); 
+            var partner_role_image = document.getElementById("role_partner");
+
+            if(subj_role == "spielemaster") {
+                vp_avatar.style.background = "#006400";
+                vp_avatar.style.visibility = "visible";
+                vp_avatar_text.innerHTML = subj_name.toUpperCase();
+                vp_avatar_text.style.visibility = "visible";
+                vp_role_image.src = "stims/spielemaster_small.png";
+                vp_role_image.style.visibility = "visible";
+
+
+                partner_avatar.style.background = "#dd099b";
+                partner_avatar.style.visibility = "visible";
+                partner_avatar_text.innerHTML = partner_name[0].toUpperCase();
+                partner_avatar_text.style.visibility = "visible";
+                partner_role_image.src = "stims/schlaueskoepfchen_small.png";
+                partner_role_image.style.visibility = "visible";
+            } else {
+                vp_avatar.style.background = "#dd099b";
+                vp_avatar.style.visibility = "visible";
+                vp_avatar_text.innerHTML = subj_name.toUpperCase();
+                vp_avatar_text.style.visibility = "visible";
+                vp_role_image.src = "stims/schlaueskoepfchen_small.png";
+                vp_role_image.style.visibility = "visible";
+
+
+                partner_avatar.style.background = "#006400";
+                partner_avatar.style.visibility = "visible";
+                partner_avatar_text.innerHTML = partner_name[0].toUpperCase();
+                partner_avatar_text.style.visibility = "visible";
+                partner_role_image.src = "stims/spielemaster_small.png";
+                partner_role_image.style.visibility = "visible";
+            }
+
+
+            subjectID = jatos.studyResultId;
+            jsPsych.init({
+                timeline: timeline,
+                preload_images: item_array.item,
+                display_element: 'jspsych-target',
+                on_interaction_data_update: function(data){      },
+            // on_finish: jatos.startNextComponent()
+                on_finish: function(){
+                    jsPsych.data.addProperties({
+                        subject: subjectID,
+                        task_order: jatos.studySessionData.task_order
+                    });
+                    //jsPsych.data.displayData();
+                    var resultDataStr = jsPsych.data.get().csv();
+                    var promise2 = jatos.uploadResultFile(resultDataStr, "Id_" + subjectID +"_card_game_typing_test.csv");
+                    jatos.startNextComponent();
+                }
+            });
+        });
+    </script>
+</html>

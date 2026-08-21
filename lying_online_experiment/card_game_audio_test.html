@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="de" class="notranslate" translate="no"> 
+  <head>
+    <title>Online Studie</title>
+    <meta charset="utf-8"; unicode-range="U+1E9E-1E9E">
+    <meta name="viewport" content="width=device-width">
+    <meta name="google" content="notranslate"/>
+    <script src="jatos.js"></script>
+    <link href="styles/app.css" rel="stylesheet" type="text/css">
+    <link rel="stylesheet" href="styles/partner_exp.css">
+        <!-- Authors: Roger Hauber and Annika Just, adapted by Kirsten Stark
+                  (https://github.com/roger-hauber/social_context_online)
+         Description: This is html code to for an "audio test" component in which the 
+                      participants has to record a short audio clip introducing themselves
+                      to their partner. Then, the participant receives and has to listen to 
+                      such an audio clip that supposedly has been sent by the simulated partner. 
+                      The code is adapted from the original code by Roger Hauber and Annika Just
+                      for the current experiments. 
+         License: MIT -->
+  </head>
+  <body>
+    <div id= "myHeader" >
+
+    
+      <div class="column">
+        <div class="vp_header">
+        <div class="vp_role_element">
+          <img id = "role_vp" src="stims/spielemaster_small.png" height=60px style="visibility: hidden;"/>
+         <!-- <div class="role-image" src='stims/spielemaster_title.png'>&nbsp;</div>-->
+        </div>
+        <div class="vp_avatar_element">
+          <div class="res-circle" id = "avatar_vp" style="visibility: hidden;">
+            <div class="circle-txt" id = "avatar_vp_text" style="visibility: hidden;"></div>
+          </div>
+        </div>
+        <div class = "vp_status_element">
+          <div id="vp_status">Ihr Status: <br><span id="status_color_vp" style="color: #1E1">Online</span>
+          </div>
+        </div>
+        </div>
+      </div>
+    
+      <div class="column">
+      <div style="text-align: center; color: white">
+      ----  </div>
+    </div>
+
+    <div class="column" style="float:right;">
+      <div class="partner_header">
+          <div class = "partner_status_element">
+              <div id="partner_status">Partner Status: <br><span id= "status_color_part" style="color: #1E1">Online</span>
+              </div>
+          </div>
+
+          <div class="partner_avatar_element">
+              <div class="res-circle" id = "avatar_partner" style="visibility: hidden;">
+              <div class="circle-txt" id = "avatar_partner_text" style="visibility: hidden;">F</div>
+              </div>
+          </div>
+      
+
+          <div class="partner_role_element">
+              <img id = "role_partner" src="stims/schlaueskoepfchen_small.png" height=60px style="visibility: hidden;" />
+          <!-- <div class="role-image" src='stims/spielemaster_title.png'>&nbsp;</div>-->
+          </div>
+    </div>
+  </div>
+  </div>
+    
+    <div id="bottom_div">
+        <header>
+            <h1>Vorstellung</h1>
+            <font size="-0.5"><p><center><strong>Während Ihr Partner/Ihre Partnerin die Vorstellung aufnimmt, stellen Sie sich ihm/ihr bitte ebenfalls vor.</p><p>Hören Sie sich Ihre Aufnahme bitte unbedingt einmal an, um zu überprüfen, ob alles funktioniert hat!</p>Klicken Sie erst danach auf 'Clip an Partner:in schicken'.</p><p>Klicken Sie auf 'Weiter' nachdem Sie sich auch die Aufnahme Ihres/Ihrer Partner:in angehört haben.</p></center></strong></font>
+          </header>
+    <div class="column">
+    <div class="audio_test_left">
+    <!--<div class="wrapper" style="max-width: 90%; left: 5%; top: 15%;">-->
+
+      <section class="main-controls">
+        <canvas class="visualizer" height="60px"></canvas>
+        <div id="buttons">
+          <button class="record">Aufnahme starten</button>
+          <button id= "stop" class="stop">Aufnahme beenden</button>
+          
+        </div>
+      </section>
+
+      <section class="sound-clips">
+      </section>
+
+    <!--</div>-->
+    </div>
+  </div>
+  <div class="column"><button id="send_audio" disabled style="position: absolute; left: 37%; top: 5%; width: 30%">Clip an Partner:in schicken</button>
+    <button id="leave_test" disabled style="position: absolute; left: 42%; top: 15%; width: 20%; visibility: hidden">Weiter</button></div>
+  <div class="column">
+    <div class="audio_test_right">
+      <!--<div class="wrapper" style="max-width: 90%; left: 10%; top: 15%;">-->
+      <article id="part_clip_container" style="visibility: hidden;">
+        <audio id= "partner_clip" controls></audio>
+        <p class= "clip">Hallo =)</p>
+      </article>
+      </div>
+    <!--</div> -->   
+  </div>
+</div>
+
+    <!--This is the script for the audio recordings - stored in scripts subfolder of the root directory-->
+    <script src="scripts/app.js"></script>
+    <script>
+      jatos.onLoad(function(){
+          //jatos.addAbortButton();
+
+          //add variables for name of participant, name of partner and the index indicating which partner to select from the study session data
+           // console.log(jatos.studySessionData.subj_name);
+           // set avatar settings
+            //add variables for name and role of participant, name of partner and the index indicating which partner to select from the study session data
+            //console.log(jatos.studySessionData.subj_name);
+            //console.log(jatos.studySessionData.subj_role);
+            var subj_name = jatos.studySessionData.subj_name[0];
+            var subj_role = jatos.studySessionData.subj_role;
+            var partner_name = jatos.studySessionData.partner_name;
+            var partner_index = jatos.studySessionData.partner_index; 
+            
+            var vp_avatar = document.getElementById("avatar_vp");
+            var vp_avatar_text = document.getElementById("avatar_vp_text");
+            var vp_role_image = document.getElementById("role_vp");
+            
+            //get the partner info from the JSON input 
+            var partner_info = jatos.studyJsonInput.partner_info; 
+            var partner_avatar = document.getElementById("avatar_partner");
+            var partner_avatar_text = document.getElementById("avatar_partner_text"); 
+            var partner_role_image = document.getElementById("role_partner");
+
+            if(subj_role == "spielemaster") {
+                vp_avatar.style.background = "#006400";
+                vp_avatar.style.visibility = "visible";
+                vp_avatar_text.innerHTML = subj_name.toUpperCase();
+                vp_avatar_text.style.visibility = "visible";
+                vp_role_image.src = "stims/spielemaster_small.png";
+                vp_role_image.style.visibility = "visible";
+
+
+                partner_avatar.style.background = "#dd099b";
+                partner_avatar.style.visibility = "visible";
+                partner_avatar_text.innerHTML = partner_name[0].toUpperCase();
+                partner_avatar_text.style.visibility = "visible";
+                partner_role_image.src = "stims/schlaueskoepfchen_small.png";
+                partner_role_image.style.visibility = "visible";
+            } else {
+                vp_avatar.style.background = "#dd099b";
+                vp_avatar.style.visibility = "visible";
+                vp_avatar_text.innerHTML = subj_name.toUpperCase();
+                vp_avatar_text.style.visibility = "visible";
+                vp_role_image.src = "stims/schlaueskoepfchen_small.png";
+                vp_role_image.style.visibility = "visible";
+
+
+                partner_avatar.style.background = "#006400";
+                partner_avatar.style.visibility = "visible";
+                partner_avatar_text.innerHTML = partner_name[0].toUpperCase();
+                partner_avatar_text.style.visibility = "visible";
+                partner_role_image.src = "stims/spielemaster_small.png";
+                partner_role_image.style.visibility = "visible";
+            }
+            
+            // the audio file name is the fourth element within the partner info (i.e. index = 3)
+            var audio_selected = Object.values(partner_info)[partner_index][3];
+            
+            
+            var partner_clip = document.getElementById("partner_clip");
+            partner_clip.src = audio_selected;
+            
+            var send_audio = document.getElementById("send_audio");
+            var leave_test = document.getElementById("leave_test");
+            
+            partner_clip.addEventListener("play", function() {
+            //document.getElementById("stop").addEventListener("click",function(){
+              setTimeout(function(){
+                leave_test.style.visibility = "visible";
+                document.getElementById("leave_test").style.background='#77C3EC';
+                leave_test.disabled = false;
+                leave_test.textContent = "Weiter";
+              }, 3000)
+            });
+
+            leave_test.addEventListener("click", function() {
+              prompt("Die Vorstellung ist abgeschlossen. Wenn Sie Probleme hatten einen der Clips zu hören, schreiben Sie es bitte unten ins Textfeld!", "Alles in Ordnung..");
+              jatos.startNextComponent();
+            });
+
+
+            
+
+          
+      });
+    
+    </script>
+  </body>
+
+</html>

@@ -1,3 +1,22 @@
+# Delete files that cannot be shared due to privacy or licence concerns
+lying_online_experiment/audio/marie_audio.m4a
+lying_online_experiment/documents/consent_form_Kartenspiel-mit-Partner-online.pdf
+lying_online_experiment/jspsych-6.3.1/*
+lying_online_experiment/jspsych-7.2.1/*
+lying_online_experiment/libs/*
+lying_online_experiment/scripts/app.js
+lying_online_experiment/scripts/recorder/
+lying_online_experiment/styles/pure-release-0.6.0/*
+# stimuli with images from IMABASE database (Bonin et al., 2022)
+lying_online_experiment/videos/marie_card_game_practice.mp4
+lying_online_experiment/videos/marie_card_game.mp4
+lying_online_experiment/videos/marie_goodbye.mp4
+lying_online_experiment/videos/hi.mp4
+lying_online_experiment/videos/high quality/*
+
+
+
+.DS_Store
 # History files
 .Rhistory
 .Rapp.history

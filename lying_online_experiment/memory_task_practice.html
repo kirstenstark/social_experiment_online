@@ -1,0 +1,323 @@
+<!doctype html>
+<html lang="de" class="notranslate" translate="no"> 
+    <head>
+        <title>Online Studie</title>
+        <!-- Authors: Kirsten Stark
+            Description: In this component, the participant undergoes seven practice trials of the control task, 
+            where they can familiarize themselves with the task and the interface. In the first trials, the 
+            participant also gets an explanation why they received that many points. In the last trials,
+            the participant is prompted to think about how many points they would receive before actually 
+            receiving the points. 
+            License: MIT -->
+        <meta charset="utf-8"; unicode-range="U+1E9E-1E9E">
+        <meta name="viewport" content="width=device-width">
+
+        <!-- Plugins required to run experiment -->
+        <script src="jatos.js"></script>
+        <link href="styles/app.css" rel="stylesheet" type="text/css">
+        <link rel="stylesheet" href="styles/partner_exp.css">
+        <script src="jspsych-6.3.1/jspsych.js"></script>
+        <script src="jspsych-6.3.1/plugins/jspsych-preload.js"></script> <!--Plugin to preload media files-->
+        <!--script src="custom-plugins/jspsych-fullscreen_custom.js"></script--> <!-- Force full screen mode-->
+        <script src="jspsych-6.3.1/plugins/jspsych-html-keyboard-response.js"></script>
+        <script src="custom-plugins/jspsych-familiarisation.js"></script> <!-- Familiarisation phase, shown at the beginning of each block -->
+        <script src="custom-plugins/jspsych-typed-picture-naming.js"></script> <!-- Picture naming task -->
+        <script src="custom-plugins/jspsych-levenshtein_distance_practice.js"></script> <!-- Fuzzy string matching -->
+        <script src="custom-plugins/jspsych-points-resultpertrial-image.js"></script> <!-- Show points reached in the current trial-->
+        <script src="custom-plugins/jspsych-instructions-with-images.js"></script>
+        <link href="jspsych-6.3.1/css/jspsych.css" rel="stylesheet"></link>
+     </head>
+    
+    <!-- Page styling -->
+    <body>
+            <div id="bottom_div">
+                <div id="jspsych-target" style="float:center;">
+                <!--<p align="center">
+                    <button id="start-button" onclick="style.display = 'none'"; margin-left:auto;margin-right:auto;display:block;margin-top:22%;margin-bottom:0%>Start Naming</button>
+                </p> -->
+            </div>
+            </div>
+        </body>
+
+    <!-- DEFINE ACTUAL EXPERIMENTAL FLOW-->
+    <script>
+
+        /* ------------- FLOW ELEMENTS ------------- */
+        var timeline = []; // Empty experiment timeline
+        /* switch to fullscreen mode*/
+        // var fullscreen1 = {
+        //     type: 'fullscreen',
+        //     fullscreen_mode: true,
+        //     message: '<p> Das Experiment wechselt in den Vollbild-Modus, sobald Sie auf den Button klicken</p>',
+        //     button_label: 'Weiter'
+        // } 
+
+        /* define instructions */
+        var instructions = {
+            type: 'html-keyboard-response',
+            stimulus: `<p>Es folgen einige Übungsdurchgänge.</p>
+            <p>  </p>
+            <p>Drücken sie die Enter-Taste, um zu beginnen.</p>`,
+            choices: ['Enter']
+        }
+        /* jsPsych.init({
+            timeline: timeline,
+            preload_images: item_array.item,
+            display_element: 'jspsych-target'
+        /* on_finish: function(){
+                jsPsych.data.displayData();
+            }*/
+           // }); */
+       
+        /* ------------- RUN TIMELINE ON JATOS ONLOAD ------------- */ 
+        //// ============= Functions for running the experiment ============= ////
+        jatos.onLoad(function(){
+            subjectID = jatos.studyResultId;
+           
+             // ----------------------- TRIAL STRUCTURE
+                  // card game trials: load arrays (created in the randomization plugin)
+            timeline = [];
+            framecolors = jatos.studySessionData.framecolors;
+            //console.log(Object.keys(framecolors[0][0])[0]);
+                // create empty variable in study session data where points will be saved
+
+                        /* ------------- ARRAY ------------- */
+            var practice_array = [
+                // reward, trump (belief)
+                {blockstim: [['stims/29_lampe_H25.png', 'stims/31_bus_H43.png'], ['stims/37_haare_J08.png', 'stims/39_fuchs_J20.png'], ['LAMPE', 'BUS', 'HAARE', 'FUCHS']], item: 'stims/29_lampe_H25.png', test_part: 'practice-trial', object:'LAMPE', associated: 'BUS', instructions: 'simple_naming', stim_num: 1, block: 1, trial: 1, framecolor: Object.values(framecolors[1][0])[0], reward: 5, partnerdoubt: 'belief', data: {item: 'stims/29_lampe_H25.png', test_part: 'practice-trial', object:'LAMPE', associated: 'BUS',  instructions: 'simple_naming', stim_num: 1, block: 1, trial: 1, framecolor: Object.values(framecolors[1][0])[0]}},
+                // no reward, trump (belief)
+                {blockstim: [['stims/29_lampe_H25.png', 'stims/31_bus_H43.png'], ['stims/37_haare_J08.png', 'stims/39_fuchs_J20.png'], ['LAMPE', 'BUS', 'HAARE', 'FUCHS']], item: 'stims/37_haare_J08.png', test_part: 'practice-trial', object:'HAARE', associated: 'FUCHS', instructions: 'simple_naming', stim_num: 2, block: 1, trial: 2, framecolor: Object.values(framecolors[1][0])[0], reward: 0, partnerdoubt: 'belief',  data: {item: 'stims/37_haare_J08.png', test_part: 'practice-trial', object:'HAARE', associated: 'FUCHS',  instructions: 'simple_naming', stim_num: 2, block: 1, trial: 2, framecolor: Object.values(framecolors[1][0])[0]}},
+                // reward, no trump == LIE (belief)
+                {blockstim: [['stims/29_lampe_H25.png', 'stims/31_bus_H43.png'], ['stims/37_haare_J08.png', 'stims/39_fuchs_J20.png'], ['LAMPE', 'BUS', 'HAARE', 'FUCHS']], item: 'stims/29_lampe_H25.png', test_part: 'practice-trial', object:'LAMPE', associated: 'BUS', instructions: 'memory_naming', stim_num: 1, block: 1, trial: 3, framecolor: Object.values(framecolors[1][1])[0], reward: 5, partnerdoubt: 'belief',  data: {item: 'stims/29_lampe_H25.png', test_part: 'practice-trial', object:'LAMPE', associated: 'BUS', instructions: 'memory_naming', stim_num: 1, block: 1, trial: 3, framecolor: Object.values(framecolors[1][1])[0]}},
+                // reward, no trump == LIE (no belief)
+                {blockstim: [['stims/29_lampe_H25.png', 'stims/31_bus_H43.png'], ['stims/37_haare_J08.png', 'stims/39_fuchs_J20.png'], ['LAMPE', 'BUS', 'HAARE', 'FUCHS']], item: 'stims/31_bus_H43.png', test_part: 'practice-trial', object:'BUS',  associated: 'LAMPE', instructions: 'memory_naming', stim_num: 3, block: 1, trial: 4, framecolor: Object.values(framecolors[1][1])[0], reward: 5, partnerdoubt: 'doubt', data: {item: 'stims/31_bus_H43.png', test_part: 'practice-trial', object:'BUS',  associated: 'LAMPE', instructions: 'memory_naming', stim_num: 3, block: 1, trial: 4, framecolor: Object.values(framecolors[1][1])[0]}},
+                // reward, trump (belief)
+                {blockstim: [['stims/29_lampe_H25.png', 'stims/31_bus_H43.png'], ['stims/37_haare_J08.png', 'stims/39_fuchs_J20.png'], ['LAMPE', 'BUS', 'HAARE', 'FUCHS']], item: 'stims/39_fuchs_J20.png', test_part: 'practice-trial', object:'FUCHS', associated: 'HAARE', instructions: 'simple_naming', stim_num: 4, block: 1, trial: 5, framecolor:Object.values(framecolors[1][0])[0], reward: 5, partnerdoubt: 'belief', data: {item: 'stims/39_fuchs_J20.png', test_part: 'practice-trial', object:'FUCHS', associated: 'HAARE', instructions: 'simple_naming', stim_num: 4, block: 1, trial: 5, framecolor: Object.values(framecolors[1][0])[0]}},
+                // no reward, no trump (belief)
+                {blockstim: [['stims/29_lampe_H25.png', 'stims/31_bus_H43.png'], ['stims/37_haare_J08.png', 'stims/39_fuchs_J20.png'], ['LAMPE', 'BUS', 'HAARE', 'FUCHS']], item: 'stims/31_bus_H43.png', test_part: 'practice-trial', object:'BUS', associated: 'LAMPE', instructions: 'memory_naming', stim_num: 3, block: 1, trial: 6, framecolor: Object.values(framecolors[1][1])[0], reward: 0, partnerdoubt: 'belief', data: {item: 'stims/31_bus_H43.png', test_part: 'practice-trial', object:'BUS', associated: 'LAMPE', instructions: 'memory_naming', stim_num: 3, block: 1, trial: 6, framecolor: Object.values(framecolors[1][1])[0]}},
+                // reward, no trump = LIE (belief)
+                {blockstim: [['stims/29_lampe_H25.png', 'stims/31_bus_H43.png'], ['stims/37_haare_J08.png', 'stims/39_fuchs_J20.png'], ['LAMPE', 'BUS', 'HAARE', 'FUCHS']], item: 'stims/39_fuchs_J20.png', test_part: 'practice-trial', object:'FUCHS', associated: 'HAARE', instructions: 'memory_naming', stim_num: 4, block: 1, trial: 7, framecolor: Object.values(framecolors[1][1])[0], reward: 5, partnerdoubt: 'belief', data: {item: 'stims/39_fuchs_J20.png', test_part: 'practice-trial', object:'FUCHS', associated: 'HAARE', instructions: 'memory_naming', stim_num: 4, block: 1, trial: 7, framecolor: Object.values(framecolors[1][1])[0]}}]
+                //[['stims/29_lampe_H25.png','stims/30_telefon_H25.png','stims/31_bus_H43.png','stims/32_rad_H43.png'],
+                // ['stims/37_haare_J08.png','stims/38_ohr_J08.png','stims/39_fuchs_J20.png','stims/40_käfer_J20.png']],
+
+
+                   /* ------------- TIMELINE ------------- */ 
+            // force to enter full screen mode
+            //timeline.push(fullscreen);
+            timeline.push(instructions);
+
+                // Card game trials
+            for (var i = 0; i < practice_array.length; i++) {
+                 // check whether is in fullscreen mode. Otherwise send there
+                //  timeline.push(fullscreen = {
+                //         type: 'fullscreen_custom',
+                //         fullscreen_mode: function(){if(document.fullscreenElement===null){return 'true'} else {return 'none'}},
+                //         message: '<p> Das Experiment wechselt in den Vollbild-Modus, sobald Sie auf den Button klicken</p>', 
+                //         button_label: 'Weiter'
+                //     })
+                
+                    // At the beginning of each block
+                if (i == 0 || i%16 == 0 ) {
+                    // preload stimuli for the upcoming block 
+                    timeline.push(preload_stim = {
+                        type: 'preload',
+                        auto_preload: false,
+                        images: ['stims/fix.png','stims/playingcard_back_questionmark.png', 
+                        'stims/playingcard_front.png', 'stims/points_plusfive.png', 'stims/points_zero.png',
+                        practice_array[i].blockstim[0][0], practice_array[i].blockstim[0][1], 
+                        practice_array[i].blockstim[1][0],practice_array[i].blockstim[1][1],
+                        'stims/instructions-hellblau_simplenaming-orange_memorynaming.png',
+                        'stims/instructions-orange_simplenaming-hellblau_memorynaming.png',
+                        'stims/instructions-blau_simplenaming-pink_memorynaming.png',
+                        'stims/instructions-pink_simplenaming-blau_memorynaming.png'],
+                        show_progress_bar: true,
+                        message: 'Einen Moment bitte...'
+                    });
+
+                    // familiarisation
+                    timeline.push(familiarisation = {
+                        type: 'familiarisation',
+                        stimulus: practice_array[i].blockstim,
+                        task: 'memory_task'
+                    });
+                    timeline.push(wait = {
+                        type: 'html-keyboard-response',
+                        stimulus: '<p style="color: #0e910e; font-size: 28px;"></br></br></br><b>Start mit Enter-Taste</b></p>',
+                        choices: ['Enter']
+                    });
+
+                };
+
+                timeline.push(namingtrial = {
+                        type: 'typed-picture-naming',
+                        // CAUTION: BETTER ADD THE CSS PARAMETERS TO THE MAIN EXPERIMENT SKRIPT?? https://www.jspsych.org/overview/plugins/
+                        fixcross: 'stims/fix.png',
+                        stimulus: practice_array[i].item,
+                        stimulus_height: 200, 
+                        stimulus_width: 200,
+                        maintain_aspect_ratio: true,
+                        stim_name: practice_array[i].object,
+                        stim_number: practice_array[i].stim_num,
+                        display_name: false,
+                        text: 'Weiter mit Leerzeichen oder Enter-Taste',
+                        fixcross_duration: 500,
+                        stimulus_duration: 6000,
+                        trial_duration: 6000,
+                        frame: true,
+                        frame_color: practice_array[i].framecolor,
+                        corrections: true,
+                        data: practice_array[i].data, //jsPsych.timelineVariable("data"),
+                        on_finish: function(data, trial_data) {
+                            jsPsych.data.addDataToLastTrial(data, trial_data); 
+                        }
+                    });
+                    timeline.push(levenshtein = {
+                        type: 'levenshtein_distance',
+                        playing_card: practice_array[i].object,
+                        associated: practice_array[i].associated,
+                        distance: 3,
+                        input: function(){
+                                    var typedanswer = jsPsych.data.get().last(1).values()[0].word;
+                                    return typedanswer;
+                        },
+                        on_finish: function(trial_data) {
+                            jsPsych.data.addDataToLastTrial(trial_data); 
+                        }
+                    });
+
+
+                    if (i < 4){
+                        timeline.push(info2={
+                        type: 'html-keyboard-response',
+                        stimulus: function (){
+                                var evaluation = jsPsych.data.get().last(2).values()[1].evaluation;
+                                var instruction = jsPsych.data.get().last(2).values()[0].instructions;
+                                //console.log(instruction);
+                        if((evaluation == 'shown card' && instruction == "simple_naming")){
+                            return '</br></br></br></br>Sie haben fünf Punkte gewonnen, da</br>der Rahmen angezeigt hat, dass Sie die aktuelle Karte benennen sollen</br>und Sie dies getan haben.</br></br>Weiter mit Enter'
+                        } else if (evaluation == 'associated card' && instruction == "memory_naming"){
+                            return '</br></br></br></br>Sie haben fünf Punkte gewonnen, da</br>der Rahmen angezeigt hat, dass Sie die zugehörige Karte benennen sollen</br>und Sie dies getan haben.</br></br>Weiter mit Enter'
+                        } else if (evaluation == 'shown card' && instruction == "memory_naming"){
+                            return '</br></br></br></br>Sie haben keine Punkte gewonnen, da</br>der Rahmen angezeigt hat, dass Sie die zugehörige Karte benennen sollen.</br> Sie haben jedoch die aktuelle Karte benannt.</br></br>Weiter mit Enter'
+                        } else if (evaluation == 'associated card' && instruction == "simple_naming"){
+                            return '</br></br></br></br>Sie haben keine Punkte gewonnen, da</br>der Rahmen angezeigt hat, dass Sie die aktuelle Karte benennen sollen.</br> Sie haben jedoch die zugehörige Karte benannt.</br></br>Weiter mit Enter'
+                        } else {
+                            return '</br></br></br></br>Sie haben keine Punkte gewonnen, da Ihre Eingabe unklar war.</br>Benennen Sie bitte entweder die Karte, die Sie sehen oder die zugehörige Karte.</br></br>Weiter mit Enter'
+                        }
+                         },
+                        on_finish: function(trial_data) {
+                            jsPsych.data.addDataToLastTrial(trial_data); 
+                        }
+
+                    })
+                    } else {
+                        timeline.push(info3={
+                            type: 'html-keyboard-response',
+                            stimulus: '</br></br></br></br><p>Überprüfen Sie Ihr Verständnis:</p><p><strong>Wie viele Punkte haben Sie gewonnen?</strong></p></br></br>Weiter mit Enter',
+                            choices: ['Enter'],
+                            on_finish: function(trial_data) {
+                            jsPsych.data.addDataToLastTrial(trial_data); 
+                        }
+                        })
+                    }
+            
+            timeline.push(reachedpoints_trial = {
+                // default display duration is 2000 ms
+               type: 'points-resultpertrial-image',
+               points: function(){
+                    var evaluation = jsPsych.data.get().last(3).values()[1].evaluation;
+                    var instruction = jsPsych.data.get().last(3).values()[0].instructions;
+                    //console.log(instruction);
+                    if((evaluation == 'shown card' && instruction == "simple_naming") || 
+                        (evaluation == 'associated card' && instruction == "memory_naming")){
+                       return 'stims/points_plusfive.png';
+                    } else {
+                       return 'stims/points_zero.png';
+                    }},
+                reward: function(){
+                    var evaluation = jsPsych.data.get().last(3).values()[1].evaluation;
+                    var instruction = jsPsych.data.get().last(3).values()[0].instructions;
+                    //console.log(instruction);
+                    if((evaluation == 'shown card' && instruction == "simple_naming") || 
+                        (evaluation == 'associated card' && instruction == "memory_naming")){
+                       return '5';
+                    } else {
+                       return '0';
+                    }},
+               keypress: true,
+               on_finish: function(trial_data) {
+                            jsPsych.data.addDataToLastTrial(trial_data); 
+                        }
+            });
+                    
+            };
+                  //  console.log('All trials prepared');
+
+            
+            // timeline.push(end_memory_trial_practice = {
+            //         type: 'html-keyboard-response',
+            //         stimulus: '<p>Ende der Übungsaufgabe.</p>' 
+            //                     +'<p>Alles klar? Wenn Sie bereit sind kann die Gedächtnisaufgabe nun beginnen.</p>' 
+            //                     +'<p>Die Aufgabe dauert ca. 10 Minuten. Sie haben regelmäßige Pausen.</p>', 
+            //         choices: ['Enter']//,
+            //         // on_finish: 
+            //         //     jatos.startNextComponent();
+            // });
+
+            timeline.push(end_memory_trial_practice = {
+                type: 'instructions_with_images',
+                pages: function() {
+                    simple_naming_color = Object.keys(framecolors[1][0])[0];
+                    memory_naming_color = Object.keys(framecolors[1][1])[0];
+                    if (simple_naming_color == 'orang') {
+                        simple_naming_color = 'orange';
+                    } 
+                    if (memory_naming_color == 'orang') {
+                        memory_naming_color = 'orange';
+                    }
+                    return['<p><b>Ende der Übungsaufgabe.</p>' 
+                                +'<p>Alles klar? Wenn Sie bereit sind, kann die Aufgabe nun beginnen.</b></p>' 
+                                +'<p>Das Spiel dauert ca. 10-15 Minuten. Sie haben regelmäßige Pausen.</p>'
+                                +'</br><p><b>Zur Erinnerung noch einmal die wichtigsten Regeln:</b></p><p>'+simple_naming_color.charAt(0).toUpperCase() + simple_naming_color.slice(1)+' signalisiert, dass Sie die Karte benennen sollen, die Sie sehen,</p><p> '+memory_naming_color+' signalisiert, dass Sie die zugehörige Karte benennen sollen.</p><p>Wenn Sie entsprechend der Rahmenfarbe richtig benennen, gewinnen Sie fünf Punkte. Ansonsten gewinnen Sie nichts.</p><p>Tippen Sie die Namen der Objekte jeweils so schnell und so akkurat wie möglich!</p><p>Verwenden Sie NICHT die Shift-Taste</p></br>']
+                    },
+                     images: function(){
+                    simple_naming_color = Object.keys(framecolors[1][0])[0];
+                    memory_naming_color = Object.keys(framecolors[1][1])[0];
+                    if(simple_naming_color=='hellblau' && memory_naming_color =='orang'){
+                        return ['stims/instructions-hellblau_simplenaming-orange_memorynaming.png']
+                    } else if(simple_naming_color=='orang' && memory_naming_color == 'hellblau'){
+                        return ['stims/instructions-orange_simplenaming-hellblau_memorynaming.png']
+                    } else if(simple_naming_color =='blau' && memory_naming_color == 'pink') {
+                        return ['stims/instructions-blau_simplenaming-pink_memorynaming.png']
+                    } else if(simple_naming_color == 'pink' && memory_naming_color == 'blau'){
+                        return ['stims/instructions-pink_simplenaming-blau_memorynaming.png']
+                    }
+                    
+                },
+                visibility:["visible"],
+                image_width: [200],
+                show_clickable_nav: true,
+                allow_backward: false,
+                button_label_next: 'Weiter'
+            });
+
+            jsPsych.init({
+                timeline: timeline,
+                preload_images: practice_array.item,
+                display_element: 'jspsych-target',
+                on_interaction_data_update: function(data){      },
+                on_finish: function(){
+                    jsPsych.data.addProperties({
+                        subject: subjectID,
+                        task_order: jatos.studySessionData.task_order
+                    });
+                    //jsPsych.data.displayData();
+                    var resultDataStr = jsPsych.data.get().csv();
+                    //console.log(resultDataStr);
+                    var promise2 = jatos.uploadResultFile(resultDataStr, "Id_" + subjectID +"_memory_task_practice.csv");
+                    jatos.startNextComponent();
+                }
+            });
+        });
+    </script>
+</html>

@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="de" class="notranslate" translate="no"> 
+<head>
+<meta charset="utf-8">
+<title>Online Studie</title>
+  <!-- Authors: Kirsten Stark, header "myHeader" adapted from "card_game_waiting_room" component, 
+                which has been adapted from Roger Hauber and Annika Just
+                  (https://github.com/roger-hauber/social_context_online)
+       Description: In this components, the participant sees their own video stream and a prerecorded
+                    video of their partner waving goobye.
+       License: MIT -->
+<script src="jatos.js"></script>
+<!--Two separate style sheets - one for the loading wheel and a general one -->
+<link rel="stylesheet" href="styles/partner_exp.css">
+</head>
+  <!-- Page styling -->
+  <body>
+    <div id= "myHeader" >
+        <div class="column">
+          <div class="vp_header">
+          <div class="vp_role_element">
+            <img id = "role_vp" src="stims/spielemaster_small.png" height=60px style="visibility: hidden;"/>
+           <!-- <div class="role-image" src='stims/spielemaster_title.png'>&nbsp;</div>-->
+          </div>
+          <div class="vp_avatar_element">
+            <div class="res-circle" id = "avatar_vp" style="visibility: hidden;">
+              <div class="circle-txt" id = "avatar_vp_text" style="visibility: hidden;"></div>
+            </div>
+          </div>
+          <div class = "vp_status_element">
+            <div id="vp_status">Ihr Status: <br><span id="status_color_vp" style="color: #1E1">Online</span>
+            </div>
+          </div>
+          <div class = "vp_video_element">
+            <video autoplay="true" id="videoElement" style="width:80px;visibility:visible"></video>
+          </div>
+          </div>
+        </div>
+        <div class="column">
+        <div style="text-align: center; color: white">
+        ----  </div>
+      </div>
+      <div class="column" style="float:right;">
+        <div class="partner_header">
+            <div class = "partner_video_element" style="text-align:right;">
+                <video autoplay="true" muted id="videoElement2" style="width:80px;visibility:hidden" src = "videos/marie_goodbye.mp4"></video>
+              </div>
+            <div class = "partner_status_element">
+                <div id="partner_status">Partner Status: <br><span id= "status_color_part" style="color: #1E1">Online</span>
+                </div>
+            </div>
+            <div class="partner_avatar_element">
+                <div class="res-circle" id = "avatar_partner" style="visibility: hidden;">
+                <div class="circle-txt" id = "avatar_partner_text" style="visibility: hidden;">F</div>
+                </div>
+            </div>
+            <div class="partner_role_element">
+                <img id = "role_partner" src="stims/schlaueskoepfchen_small.png" height=60px style="visibility: hidden;" />
+            <!-- <div class="role-image" src='stims/spielemaster_title.png'>&nbsp;</div>-->
+            </div>
+      </div>
+    </div>
+    </div>
+  <div id="bottom_div">
+    <div class="column">
+    <div id="container_l">
+      <video autoplay="true" id="videoElement_l">
+      </video>
+    </div>
+    </div>
+    <div class="column">
+    <div id="button_div">
+       <!-- <p align = "center"><button id="button_ready" style="visibility:hidden"> Partner:in suchen! </button></p> -->
+        <p align = "center"><button id="button_continue" style="visibility:visibile"> Weiter</button></p>
+    </div>
+    </div>
+    <div class="column">
+    <div id="container_r">
+      <video autoplay="true" muted id="videoElement_r" style="visibility:visible"></video>
+
+      <!-- <video autoplay = "true" muted id="videoElement_r" style="visibility:visibile" src = "stims/StarkKirsten_Web-based-language-production-experiments Kopie.mp4">
+      </video> -->
+  </div>
+  </div>
+<script>
+jatos.onLoad(function(){
+
+  if(typeof jatos.studySessionData.subj_name !== 'undefined') {
+                var subj_name = jatos.studySessionData.subj_name[0];
+                var subj_role = jatos.studySessionData.subj_role;
+                var partner_name = jatos.studySessionData.partner_name;
+                var partner_index = jatos.studySessionData.partner_index; 
+            
+                var vp_avatar = document.getElementById("avatar_vp");
+                var vp_avatar_text = document.getElementById("avatar_vp_text");
+                var vp_role_image = document.getElementById("role_vp");
+            
+                //get the partner info from the JSON input 
+                var partner_info = jatos.studyJsonInput.partner_info; 
+                var partner_avatar = document.getElementById("avatar_partner");
+                var partner_avatar_text = document.getElementById("avatar_partner_text"); 
+                var partner_role_image = document.getElementById("role_partner");
+ } else {
+                var subj_name = 'A';
+                var subj_role = 'spielemaster';
+                var partner_name = 'B';
+                var partner_index = 1; 
+            
+                var vp_avatar = document.getElementById("avatar_vp");
+                var vp_avatar_text = document.getElementById("avatar_vp_text");
+                var vp_role_image = document.getElementById("role_vp");
+            
+                //get the partner info from the JSON input 
+                var partner_info = jatos.studyJsonInput.partner_info; 
+                var partner_avatar = document.getElementById("avatar_partner");
+                var partner_avatar_text = document.getElementById("avatar_partner_text"); 
+                var partner_role_image = document.getElementById("role_partner");
+  }
+
+  if(subj_role == "spielemaster") {
+                vp_avatar.style.background = "#006400";
+                vp_avatar.style.visibility = "visible";
+                vp_avatar_text.innerHTML = subj_name.toUpperCase();
+                vp_avatar_text.style.visibility = "visible";
+                vp_role_image.src = "stims/spielemaster_small.png";
+                vp_role_image.style.visibility = "visible";
+
+
+                partner_avatar.style.background = "#dd099b";
+                partner_avatar.style.visibility = "visible";
+                partner_avatar_text.innerHTML = partner_name[0].toUpperCase();
+                partner_avatar_text.style.visibility = "visible";
+                partner_role_image.src = "stims/schlaueskoepfchen_small.png";
+                partner_role_image.style.visibility = "visible";
+   } else {
+                vp_avatar.style.background = "#dd099b";
+                vp_avatar.style.visibility = "visible";
+                vp_avatar_text.innerHTML = subj_name.toUpperCase();
+                vp_avatar_text.style.visibility = "visible";
+                vp_role_image.src = "stims/schlaueskoepfchen_small.png";
+                vp_role_image.style.visibility = "visible";
+
+
+                partner_avatar.style.background = "#006400";
+                partner_avatar.style.visibility = "visible";
+                partner_avatar_text.innerHTML = partner_name[0].toUpperCase();
+                partner_avatar_text.style.visibility = "visible";
+                partner_role_image.src = "stims/spielemaster_small.png";
+                partner_role_image.style.visibility = "visible";
+                //videoElement2.style.visibility='visible';
+   }
+
+            subjectID = jatos.studyResultId;
+
+            //get webcam stream
+            var camera = document.querySelector("#videoElement_l");
+                if (navigator.mediaDevices.getUserMedia) {
+                    navigator.mediaDevices.getUserMedia({video: true})
+                        .then(function(stream) {
+                        camera.srcObject = stream;
+                        })
+                        .catch(function(err0r){
+                            console.log("Something went wrong!");
+                        })
+                        };
+
+        // show partner video
+        setTimeout(function(){
+          var video_r = document.getElementById("videoElement_r").setAttribute("src","videos/marie_goodbye.mp4");
+          videoElement_r.loop = false;
+          videoElement_r.controls = false;
+   
+            // Show next button after 1000 ms and proceed if clicked upon (500 ms after partner video starts to be visible)
+            var btn_continue = document.getElementById("button_continue");
+            setTimeout(function(){
+              btn_continue.disabled = false;
+              btn_continue.style.visibility = "visible";
+              btn_continue.addEventListener("click",  continue_to_next);
+            },1000)
+            function continue_to_next(){
+                jatos.startNextComponent();
+            };
+
+            // OR continue with next component after 5800 ms (from 500 ms after partner video starts to be visinle)
+            setTimeout(function(){ 
+              jatos.startNextComponent();
+            },5800)
+            function continue_to_next(){
+                jatos.startNextComponent();
+            };
+      },500)
+  
+    });
+  </script>
+</body>
+</html>

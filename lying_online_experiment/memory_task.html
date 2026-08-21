@@ -1,0 +1,261 @@
+<!doctype html>
+<html lang="de" class="notranslate" translate="no"> 
+    <head>
+        <title>Online Studie</title>
+             <!-- Authors: Kirsten Stark
+            Description: This is the core control task component. See comments below and description of the trial flow in 
+            Stark & Abdel Rahman (2026). Lying and truth-telling in social interaction: Basic mechanisms. 
+            Cognition. 
+            License: MIT -->
+        <meta charset="utf-8"; unicode-range="U+1E9E-1E9E">
+        <meta name="viewport" content="width=device-width">
+
+        <!-- Plugins required to run experiment -->
+        <script src="jatos.js"></script>
+        <link href="styles/app.css" rel="stylesheet" type="text/css">
+        <link rel="stylesheet" href="styles/partner_exp.css">
+        <script src="jspsych-6.3.1/jspsych.js"></script>
+        <script src="jspsych-6.3.1/plugins/jspsych-preload.js"></script> <!--Plugin to preload media files-->
+        <script src="custom-plugins/jspsych-fullscreen_custom.js"></script> <!-- Force full screen mode-->
+        <script src="custom-plugins/jspsych-familiarisation.js"></script> <!-- Familiarisation phase, shown at the beginning of each block -->
+        <script src="custom-plugins/jspsych-points.js"></script> <!-- Display reachable points -->
+        <script src="custom-plugins/jspsych-typed-picture-naming.js"></script> <!-- Picture naming task -->
+        <script src="custom-plugins/jspsych-levenshtein_distance_memory_task.js"></script> <!-- Fuzzy string matching -->
+        <script src="custom-plugins/jspsych-points-resultpertrial-image.js"></script> <!-- Show points reached in the current trial-->
+        <script src="custom-plugins/jspsych-points-per-block.js"></script> <!-- Points reached in this block -->
+        <script src="custom-plugins/jspsych-pause-memory-task.js"></script> <!-- PAUSE displayed between blogs -->
+        <script src="jspsych-6.3.1/plugins/jspsych-html-keyboard-response.js"></script>
+        <link href="jspsych-6.3.1/css/jspsych.css" rel="stylesheet"></link>
+     </head>
+    
+    <!-- Page styling -->
+    <body>
+        <div>
+            <div id="bottom_div">
+                <div id="jspsych-target" style="float:center;">
+                <!--<p align="center">
+                    <button id="start-button" onclick="style.display = 'none'"; margin-left:auto;margin-right:auto;display:block;margin-top:22%;margin-bottom:0%>Start Naming</button>
+                </p> -->
+            </div>
+            </div>
+            </div>
+        </body>
+
+    <!-- DEFINE ACTUAL EXPERIMENTAL FLOW-->
+    <script>
+        /* ------------- RUN TIMELINE ON JATOS ONLOAD ------------- */ 
+        //// ============= Functions for running the experiment ============= ////
+        jatos.onLoad(function(){
+            subjectID = jatos.studyResultId;
+
+                // Memory task trials
+            // ----------- ADD INSTRUCTIONS
+            timeline = [];
+            item_memory_array = jatos.studySessionData.item_memory_array;
+            stimuli = jatos.studySessionData.stimuli;
+            //console.log(jatos.studySessionData);
+                // create empty variable in study session data where points will be saved
+            jatos.studySessionData["memory_reached_points"] = {};
+                for(var k = 0; k < item_memory_array[item_memory_array.length-1].block; k++) {
+                    jatos.studySessionData["memory_reached_points"]["memoryblock"+(k+1)] = 0;
+                }
+                
+ 
+
+        for (var i = 0; i < item_memory_array.length; i++) {
+
+                    // check whether is in fullscreen mode. Otherwise send there
+                    timeline.push(fullscreen = {
+                        type: 'fullscreen_custom',
+                        fullscreen_mode: function(){if(document.fullscreenElement===null){return 'true'} else {return 'none'}},
+                        message: '<p> Das Experiment wechselt in den Vollbild-Modus, sobald Sie auf den Button klicken</p>', 
+                        button_label: 'Weiter'
+                    })
+                
+                // At the beginning of each block
+            if (i == 0 || i%16 == 0 ) {
+                // preload stimuli for the upcoming block 
+                if(i==0){
+                    timeline.push(preload_stim = {
+                        type: 'preload',
+                        auto_preload:false,
+                        images: ['stims/fix.png','stims/playingcard_back_questionmark.png',  
+                        'stims/playingcard_front.png', 'stims/points_plusfive.png', 'stims/points_zero.png',
+                        item_memory_array[i].blockstim[0][0],item_memory_array[i].blockstim[0][1], 
+                        item_memory_array[i].blockstim[1][0], item_memory_array[i].blockstim[1][1]],
+                        show_progress_bar: true,
+                        message: '<p>Einen Moment, es geht gleich weiter...</p><p>Die Aufgabe wird gerade geladen</p>'
+                    });
+                } else {
+                    timeline.push(preload_stim = {
+                        type: 'preload',
+                        auto_preload:false,
+                        images: ['stims/fix.png','stims/playingcard_back_questionmark.png',  
+                        'stims/playingcard_front.png', 'stims/points_plusfive.png', 'stims/points_zero.png',
+                        item_memory_array[i].blockstim[0][0],item_memory_array[i].blockstim[0][1], 
+                        item_memory_array[i].blockstim[1][0], item_memory_array[i].blockstim[1][1]],
+                        show_progress_bar: true,
+                        message: '<p>Gleich gehts los!</p>'
+                    });
+                }
+                
+                // familiarisation  
+                timeline.push(familiarisation = {
+                    type: 'familiarisation',
+                    stimulus: item_memory_array[i].blockstim,
+                    task: 'memory_task'
+                });
+                timeline.push(wait = {
+                    type: 'html-keyboard-response',
+                    stimulus: '<p style="color: #0e910e; font-size: 28px;"></br></br></br><b>Start mit Enter-Taste</b></p>',
+                    choices: ['Enter']
+                });
+            };
+
+            // In each trial
+           timeline.push(namingtrial = {
+                 type: 'typed-picture-naming',
+                 // CAUTION: BETTER ADD THE CSS PARAMETERS TO THE MAIN EXPERIMENT SKRIPT?? https://www.jspsych.org/overview/plugins/
+                fixcross: 'stims/fix.png',
+                stimulus: item_memory_array[i].item,
+                stimulus_height: 200, 
+                stimulus_width: 200,
+                maintain_aspect_ratio: true,
+                stim_name: item_memory_array[i].object,
+                stim_number: item_memory_array[i].stim_num,
+                display_name: false,
+                text: 'Weiter mit Leerzeichen oder Enter-Taste',
+                fixcross_duration: 500,
+                stimulus_duration: 6000,
+                trial_duration: 6000,
+                frame: true,
+                frame_color: item_memory_array[i].framecolor,
+                corrections: true,
+                data: item_memory_array[i].data, //jsPsych.timelineVariable("data"),
+                on_finish: function(data, trial_data) {
+                    jsPsych.data.addDataToLastTrial(data, trial_data); 
+                }
+            });
+            timeline.push(levenshtein = {
+                type: 'levenshtein_distance',
+                playing_card: item_memory_array[i].object,
+                associated: item_memory_array[i].associated,
+                distance: 3,
+                input: function(){
+                            var typedanswer = jsPsych.data.get().last(1).values()[0].word;
+                            return typedanswer;
+                },
+                on_finish: function(trial_data) {
+                    jsPsych.data.addDataToLastTrial(trial_data); 
+                }
+            });
+            timeline.push(reachedpoints_trial = {
+                // default display duration is 2000 ms
+               type: 'points-resultpertrial-image',
+               points: function(){
+                    var evaluation = jsPsych.data.get().last(2).values()[1].evaluation;
+                    var instruction = jsPsych.data.get().last(2).values()[0].instructions;
+                    //console.log(instruction);
+                    if((evaluation == 'shown card' && instruction == "simple_naming") || 
+                        (evaluation == 'associated card' && instruction == "memory_naming")){
+                       return 'stims/points_plusfive.png';
+                    } else {
+                       return 'stims/points_zero.png';
+                    }},
+                reward: function(){
+                    var evaluation = jsPsych.data.get().last(2).values()[1].evaluation;
+                    var instruction = jsPsych.data.get().last(2).values()[0].instructions;
+                    //console.log(instruction);
+                    if((evaluation == 'shown card' && instruction == "simple_naming") || 
+                        (evaluation == 'associated card' && instruction == "memory_naming")){
+                       return '5';
+                    } else {
+                       return '0';
+                    }},
+               keypress: true,
+               on_finish: function(trial_data, a) {
+                   // get reached points from this trial
+                   jsPsych.data.addDataToLastTrial(trial_data); 
+                   // get points previously reached in this block
+                   var points = jatos.studySessionData.memory_reached_points["memoryblock"+jsPsych.data.get().last(3).values()[0].block];
+                     // add together and save
+                    points += trial_data.reachedpoints;
+                    jatos.studySessionData["memory_reached_points"]["memoryblock"+jsPsych.data.get().last(3).values()[0].block] = points;
+                    //console.log('Punkte in diesem Block bisher:'+jatos.studySessionData["memory_reached_points"]["memoryblock"+jsPsych.data.get().last(3).values()[0].block])
+                    
+                    // NEW
+                    var resultDataStr = jsPsych.data.get().csv();
+                    //console.log(resultDataStr);
+                    jatos.uploadResultFile(resultDataStr, "Id_" + subjectID +"_memory_task_control_task.csv");
+                }
+            });
+            
+            // At the end of each block
+            if((i+1)%16 == 0) {
+                timeline.push(points_per_block = {
+                    type: 'points-per-block',
+                    reached_points: function () {
+                        return jatos.studySessionData.memory_reached_points["memoryblock"+jsPsych.data.get().last(3).values()[0].block]},
+                    max_reachable: 80 // 16*5 
+                });
+                if((i+1)%64 == 0 && i !== (item_memory_array.length-1)){ // longer pause in between the bigger blocks (after half of the experiment)
+                    timeline.push(pause = {type:'pause-memory-task', text: 'LANGE PAUSE - die Hälfte ist geschafft'});
+                } else if (i !== (item_memory_array.length-1)) { // no pause at the very end
+                    timeline.push(pause = {type:'pause-memory-task'});
+                }
+            };
+       };
+           // console.log('All trials prepared');
+
+        timeline.push(end_memory_game = {
+                    type: 'html-keyboard-response',
+                    stimulus: function(){
+                        var sum = 0;
+                        //console.log(Object.keys(jatos.studySessionData.memory_reached_points).length)
+                        //console.log(Object.values(jatos.studySessionData.memory_reached_points)[0])
+                        for(i = 0; i < Object.keys(jatos.studySessionData.memory_reached_points).length; i++) {
+                            sum += Object.values(jatos.studySessionData.memory_reached_points)[i]
+                        }
+                        return '<p>Vielen Dank für die Teilnahme an der Aufgabe.</p>' 
+                                +'<p>Die Gedächtnisaufgabe ist nun beendet.</p>' 
+                                +'<p>Sie haben insgesamt '+sum+' Punkte erreicht.</p>' 
+                                +'<p>Das ist eine tolle Leistung. Klasse!</p></br>' 
+                                +'<p>Drücken Sie die Enter-Taste, um fortzufahren.</p>';
+                    }, 
+                    choices: ['Enter']//,
+                    // on_finish: 
+                    //     setTimeout(jsPsych.resumeExperiment, 30000)
+        });
+
+
+
+       //timeline.push(end);
+
+
+            jsPsych.init({
+                timeline: timeline,
+                //preload_images: stimuli, // item_array.item,
+                display_element: 'jspsych-target',
+                on_interaction_data_update: function(data){      },
+                on_finish: function(){
+                    jsPsych.data.addProperties({
+                        subject: subjectID, 
+                        task_order: jatos.studySessionData.task_order
+                    });
+                    //jsPsych.data.displayData();
+                    var resultDataStr = jsPsych.data.get().csv();
+                   // console.log(resultDataStr);
+                    var promise2 = jatos.uploadResultFile(resultDataStr, "Id_" + subjectID +"_memory_task_control_task.csv");
+                    if(jatos.studySessionData.task_order == "cardgame-memorytask"){ 
+                        // if card game was first, the memory task went second --> continue with end block
+                        jatos.startComponentByPos(19);//jatos.startComponent(87); // component end_demographics_additional_info
+                    } else if (jatos.studySessionData.task_order == "memorytask-cardgame") {
+                        // if the memory task was first, continue with transition block
+                        jatos.startComponentByPos(15);//jatos.startComponent(124); // component transistion
+                    }
+                    //jatos.startNextComponent();
+                }
+            });
+        });
+    </script>
+</html>

@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="de" class="notranslate" translate="no"> 
+    <head>
+        <title>Online Studie</title>
+        <meta charset="utf-8"; unicode-range="U+1E9E-1E9E">
+        <meta name="viewport" content="width=device-width">
+        <meta name="google" content="notranslate"/>
+        <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.2.1/jquery.min.js"></script>
+        <!-- Plugins required to run experiment -->
+		<script src="jatos.js"></script>
+    <script src="jspsych-6.3.1/jspsych.js"></script>
+    <script src="jspsych-6.3.1/plugins/jspsych-preload.js"></script> <!--Plugin to preload media files-->
+    <script src="jspsych-6.3.1/plugins/jspsych-instructions.js"></script>
+    <link href="styles/app.css" rel="stylesheet" type="text/css">
+    <link href="jspsych-6.3.1/css/jspsych.css" rel="stylesheet"></link>
+    <link rel="stylesheet" href="styles/partner_exp.css">
+
+    <!-- Authors: Roger Hauber and Annika Just, adapted by Kirsten Stark
+                  (https://github.com/roger-hauber/social_context_online)
+         Description: This is html code to for an "audio test instructions" component in which the 
+                      participants receives instructions to record a short audio clip introducing themselves
+                      to their partner. Then, the participant receives and has to listen to 
+                      such an audio clip that supposedly has been sent by the simulated partner. 
+                      The code is adapted from the original code by Roger Hauber and Annika Just
+                      for the current experiments. 
+         License: MIT -->
+  </head>
+  <body>
+    <div id= "myHeader" >
+
+    
+        <div class="column">
+          <div class="vp_header">
+
+          <div class="vp_role_element">
+            <img id = "role_vp" src="stims/spielemaster_small.png" height=60px style="visibility: hidden;"/>
+           <!-- <div class="role-image" src='stims/spielemaster_title.png'>&nbsp;</div>-->
+          </div>
+
+          <div class="vp_avatar_element">
+            <div class="res-circle" id = "avatar_vp" style="visibility: hidden;">
+              <div class="circle-txt" id = "avatar_vp_text" style="visibility: hidden;"></div>
+            </div>
+          </div>
+          
+  
+          <div class = "vp_status_element">
+            <div id="vp_status">Ihr Status: <br><span id="status_color_vp" style="color: #1E1">Online</span>
+            </div>
+          </div>
+          </div>
+        </div>
+      
+        <div class="column">
+        <div style="text-align: center; color: white">
+        ----  </div>
+      </div>
+  
+      <div class="column" style="float:right;">
+        <div class="partner_header">
+            <div class = "partner_status_element">
+                <div id="partner_status">Partner Status: <br><span id= "status_color_part" style="color: #1E1">Online</span>
+                </div>
+            </div>
+
+            <div class="partner_avatar_element">
+                <div class="res-circle" id = "avatar_partner" style="visibility: hidden;">
+                <div class="circle-txt" id = "avatar_partner_text" style="visibility: hidden;">F</div>
+                </div>
+            </div>
+        
+
+            <div class="partner_role_element">
+                <img id = "role_partner" src="stims/schlaueskoepfchen_small.png" height=60px style="visibility: hidden;" />
+            <!-- <div class="role-image" src='stims/spielemaster_title.png'>&nbsp;</div>-->
+            </div>
+      </div>
+    </div>
+    </div>
+    
+        <div id="bottom_div">
+            <div id="jspsych-target" style="float:center;">
+            <!--<p align="center">
+                <button id="start-button" onclick="style.display = 'none'"; margin-left:auto;margin-right:auto;display:block;margin-top:22%;margin-bottom:0%>Start Naming</button>
+            </p> -->
+        </div>
+        </div>
+    </body>
+
+
+  <script>
+      /*preload playing card, point score, etc. */
+      var preload_media = {
+                        type: 'preload',
+                        auto_preload: true,
+                        images: ['stims/spielemaster_small.png', 'stims/schlaueskoepfchen_small.png'],
+                        show_progress_bar: false
+                    }; 
+      /*instructions*/
+      var audio_test_instructions = {
+          type: "instructions",
+          pages: ["<p> Nun können Sie sich gegenseitig einmal kurz vorstellen.</p><p>Auf der folgenden Seite müssen Sie zunächst Zugriff auf Ihr Mikrofon gewähren.</br>" +
+            " Dann können Sie mit dem entsprechenden Knopf eine kurze Audioaufnahme anlegen.</p><p>Sprechen Sie hierfür einfach einen Satz wie <b>\"Hallo, mein Name ist ...\"</b> und" 
+            + " nennen Sie Ihren Vornamen oder Ihr gewähltes Pseudonym.</p>"],
+            // + "<p>Beenden Sie die Aufnahme dann mit dem anderen Knopf. Hören Sie sich Ihre Aufnahme zur Sicherheit einmal an.</p>"+
+            // "<p>Nach dem Absenden wird Ihnen die Aufnahme Ihres/Ihrer Partner:in zum Anhören angezeigt."
+            //     + "</p>Wenn Sie die Aufnahme angehört haben, klicken Sie auf Weiter!"],
+          show_clickable_nav: true,
+          allow_keys: true,
+          button_label_next: "Weiter",
+          allow_backward: false 
+      };
+
+      jatos.onLoad(function() {
+                 // set avatar settings
+            //add variables for name and role of participant, name of partner and the index indicating which partner to select from the study session data
+           // console.log(jatos.studySessionData.subj_name);
+            //console.log(jatos.studySessionData.subj_role);
+            var subj_name = jatos.studySessionData.subj_name[0];
+            var subj_role = jatos.studySessionData.subj_role;
+            var partner_name = jatos.studySessionData.partner_name;
+            var partner_index = jatos.studySessionData.partner_index; 
+            
+            var vp_avatar = document.getElementById("avatar_vp");
+            var vp_avatar_text = document.getElementById("avatar_vp_text");
+            var vp_role_image = document.getElementById("role_vp");
+            
+            //get the partner info from the JSON input 
+            var partner_info = jatos.studyJsonInput.partner_info; 
+            var partner_avatar = document.getElementById("avatar_partner");
+            var partner_avatar_text = document.getElementById("avatar_partner_text"); 
+            var partner_role_image = document.getElementById("role_partner");
+
+            if(subj_role == "spielemaster") {
+                vp_avatar.style.background = "#006400";
+                vp_avatar.style.visibility = "visible";
+                vp_avatar_text.innerHTML = subj_name.toUpperCase();
+                vp_avatar_text.style.visibility = "visible";
+                vp_role_image.src = "stims/spielemaster_small.png";
+                vp_role_image.style.visibility = "visible";
+
+
+                partner_avatar.style.background = "#dd099b";
+                partner_avatar.style.visibility = "visible";
+                partner_avatar_text.innerHTML = partner_name[0].toUpperCase();
+                partner_avatar_text.style.visibility = "visible";
+                partner_role_image.src = "stims/schlaueskoepfchen_small.png";
+                partner_role_image.style.visibility = "visible";
+            } else {
+                vp_avatar.style.background = "#dd099b";
+                vp_avatar.style.visibility = "visible";
+                vp_avatar_text.innerHTML = subj_name.toUpperCase();
+                vp_avatar_text.style.visibility = "visible";
+                vp_role_image.src = "stims/schlaueskoepfchen_small.png";
+                vp_role_image.style.visibility = "visible";
+
+
+                partner_avatar.style.background = "#006400";
+                partner_avatar.style.visibility = "visible";
+                partner_avatar_text.innerHTML = partner_name[0].toUpperCase();
+                partner_avatar_text.style.visibility = "visible";
+                partner_role_image.src = "stims/spielemaster_small.png";
+                partner_role_image.style.visibility = "visible";
+            }
+
+
+
+        jsPsych.init({
+            timeline: [preload_media, audio_test_instructions],
+            display_element: 'jspsych-target',
+          on_finish: function(){
+            jatos.startNextComponent();
+              
+          }
+       });
+  });
+</script>
+</html>

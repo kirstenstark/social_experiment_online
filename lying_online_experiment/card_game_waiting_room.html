@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="de" class="notranslate" translate="no"> 
+<head>
+<meta charset="utf-8">
+<title>Online Studie</title>
+         <!-- Authors: Roger Hauber and Annika Just, adapted by Kirsten Stark
+                  (https://github.com/roger-hauber/social_context_online)
+            Description: In this component, the participant enters a "waiting room" to be 
+            connected to a partner. Upon connection, the participants first sees their own video 
+            stream on the left part of the screen and a loading wheel on the right, then 
+            receives minimal information about the partner (name/pseudonym, age, gender), 
+            followed by a video in which the partner waves into the camera. The component is used 
+            to increase the credibility of the social context, as the partner is actually simulated by a pre-recorded video.  
+            License: MIT -->
+<script src="jatos.js"></script>
+
+<!--Two separate style sheets - one for the loading wheel and a general one -->
+<link href="styles/loading_wheel.css" rel="stylesheet">
+<link rel="stylesheet" href="styles/partner_exp.css">
+
+</head>
+
+<body>
+  <div id= "myHeader" >
+
+    
+    <div class="column">
+      <div class="vp_header">
+
+      <div class="vp_role_element">
+        <img id = "role_vp" src="stims/spielemaster_small.png" height=60px style="visibility: hidden;"/>
+      </div>
+
+      <div class="vp_avatar_element">
+        <div class="res-circle" id = "avatar_vp" style="visibility: hidden;">
+          <div class="circle-txt" id = "avatar_vp_text" style="visibility: hidden;"></div>
+        </div>
+      </div>
+      
+
+      <div class = "vp_status_element">
+        <div id="vp_status">Ihr Status: <br><span id="status_color_vp" style="color: #888">Nicht verbunden..</span>
+        </div>
+      </div>
+      </div>
+    </div>
+  
+    <div class="column">
+    <div style="text-align: center; color: white">
+    ----  </div>
+  </div>
+
+  <div class="column" style="float:right;">
+    <div class="partner_header">
+        <div class = "partner_status_element">
+          <div id="partner_status">Partner Status: <br><span id= "status_color_part" style="color: #888">Nicht verbunden..</span>
+            </div>
+        </div>
+
+        <div class="partner_avatar_element">
+            <div class="res-circle" id = "avatar_partner" style="visibility: hidden;">
+            <div class="circle-txt" id = "avatar_partner_text" style="visibility: hidden;">F</div>
+            </div>
+        </div>
+    
+
+        <div class="partner_role_element">
+            <img id = "role_partner" src="stims/schlaueskoepfchen_small.png" height=60px style="visibility: hidden;" />
+        </div>
+  </div>
+</div>
+</div>
+  
+  <div id="bottom_div">
+
+    <div class="column">
+    <div id="container_l">
+      <video autoplay="true" id="videoElement_l">
+
+      </video>
+    </div>
+    </div>
+    <div class="column">
+    <div id="button_div">
+       <p align = "center"><button id="button_ready"> Partner:in suchen! </button></p>
+        <p align = "center"><button id="button_continue"> Weiter zur Audiovorstellung! </button></p>
+
+    </div>
+    </div>
+    <div class="column">
+    <div id="container_r">
+      <video muted id="videoElement_r">
+      </video>
+      <!--below is all the divs for the loading wheel - the wheel itself is in its own css sheet, but the top div (id = leading wheel) is in the general css-->
+      <div class="loadingio-spinner-spinner-iqhs33de0z" id="loading_wheel"><div class="ldio-a6af6htjhzm">
+        <div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div>
+        </div></div>
+    </div>
+  </div>
+  </div>
+  
+
+
+<script>
+jatos.onLoad(function(){
+  subjectID = jatos.studyResultId;
+  // read gender_match variable from batch JSON input  
+  var gender_match = jatos.batchJsonInput.gender_match;  
+  //console.log(gender_match);
+  
+  // read subj gender and name from the study SessionData
+  var subj_gender = jatos.studySessionData.subj_gender;
+      var subj_name = jatos.studySessionData.subj_name[0];
+  // rad subj role from the study SessionData
+  var subj_role = jatos.studySessionData.subj_role[0];
+
+  //set up header variables
+      var status_vp = document.getElementById("status_color_vp");
+      var stat_partner = document.getElementById("status_color_part");
+
+//define partner properties as object (key-value pairs) taken from the JATOS study JSON Input
+
+      var partner_info = jatos.studyJsonInput.partner_info;  
+
+      //pick an index for partner info according to gender match and gender of entries in partner info (0 = w, 1 = m)
+          var partner_index = 0;
+
+      jatos.studySessionData["partner_index"] = partner_index;
+
+      var partner_name = Object.keys(partner_info)[partner_index];
+      var partner_age = Object.values(partner_info)[partner_index][0];
+      var partner_job = Object.values(partner_info)[partner_index][1];
+      // select video corresponding to partner info
+      var vid_selected = Object.values(partner_info)[partner_index][2];
+
+      jatos.studySessionData["vid_selected"] = vid_selected;
+    jatos.studySessionData["partner_name"] = partner_name;
+    //console.log(jatos.studySessionData);
+//define avatar settings 
+      var avatar_vp = document.getElementById('avatar_vp'); 
+      var avatar_vp_text = document.getElementById('avatar_vp_text');
+      var avatar_partner = document.getElementById('avatar_partner');
+      var avatar_partner_text = document.getElementById('avatar_partner_text');
+      var vp_role_image = document.getElementById("role_vp");
+      var partner_role_image = document.getElementById("role_partner");
+    if (subj_role == "spielemaster") {
+      avatar_vp.style.background="#006400";
+      avatar_vp_text.innerHTML = subj_name.toUpperCase();
+      vp_role_image.src = "stims/spielemaster_small.png";
+
+      avatar_partner.style.background="#dd099b";
+      avatar_partner_text.innerHTML = partner_name[0];
+      partner_role_image.src = "stims/schlaueskoepfchen_small.png";
+    } else {
+      avatar_vp.style.background="#dd099b";
+      avatar_vp_text.innerHTML = subj_name.toUpperCase();
+      vp_role_image.src = "stims/schlaueskoepfchen_small.png";
+
+      avatar_partner.style.background="#006400";
+      avatar_partner_text.innerHTML = partner_name[0];
+      partner_role_image.src = "stims/spielemaster_small.png";
+    }
+    
+      // function for changing vp status (inside stream function below)
+      function stat_change() {
+          status_vp.style.color = "#1E1";
+          status_vp.innerHTML = "Online";
+          avatar_vp.style.visibility = "visible";
+          avatar_vp_text.style.visibility = "visible";
+          vp_role_image.style.visibility = "visible";
+         // console.log(subj_name);
+          btn_rdy.disabled = false;
+      };
+
+    // get webcam stream
+          var video_l = document.querySelector("#videoElement_l");
+          if (navigator.mediaDevices.getUserMedia) {
+            navigator.mediaDevices.getUserMedia({video: true})
+              .then(function(stream) {
+                video_l.srcObject = stream;
+                var change_color = setTimeout(stat_change, 3000);
+
+              })
+              .catch(function(err0r){
+                console.log("Something went wrong!");
+              })
+          };
+    // set buttons for play of video (but with different tags)
+    //btn_ready is the first button the click which activates loading wheel and causes the alert to pop up after some time
+    var btn_rdy = document.getElementById("button_ready");
+    btn_rdy.disabled = true;
+    
+    //this is merely the button after the video that allows to continue to the audio test
+    var btn_continue = document.getElementById("button_continue");
+    btn_continue.disabled = true;
+
+    // loading wheel var
+    var loading_wheel = document.getElementById("loading_wheel");
+
+    //add event listerners for both buttons
+    btn_rdy.addEventListener("click", rdy_to_connect);
+
+    // define on click functions
+    function rdy_to_connect(){
+      loading_wheel.style.visibility = "visible";
+      var wait_time = Math.floor(Math.random()*2000)+6500;
+        //console.log(wait_time);
+        var time_out = setTimeout(change_button, wait_time);
+
+    };
+
+    function change_button(){
+        loading_wheel.style.visibility = "hidden";
+        alert("Partner:in gefunden! \n Sie werden verbunden mit " + partner_name + ". \n Alter: " + partner_age
+        + ". \n Beruf: " + partner_job 
+        + ". \n Klicken Sie auf OK!");
+        btn_rdy.disabled = true;
+        connect_to_partner();
+
+    };
+
+    function connect_to_partner(){
+        video_r.style.visibility = "visible";
+        video_r.play();
+        //btn_conn.disabled = true;
+        var show_status = setTimeout(stat_show, 2000);
+        var delayed_continue = setTimeout(del_continue, 6000);
+        video_r.addEventListener('ended', continue_to_next);
+    };
+
+    //function for making partner status visible
+    function stat_show(){
+        stat_partner.style.color = "#1E1";
+        stat_partner.innerHTML = "Online";
+        avatar_partner.style.visibility = "visible";
+        avatar_partner_text.style.visibility = "visible";
+        partner_role_image.style.visibility = "visible";
+        //console.log(partner_name[0]);
+    };
+
+    // function for delayed display of continue button
+    function del_continue(){
+        btn_continue.disabled = false;
+        btn_continue.style.visibility = "visible";
+    };
+
+    // function for second button (continue)
+    btn_continue.addEventListener("click", continue_to_next);
+
+    function continue_to_next(){
+        jatos.startNextComponent();
+    };
+
+//// set up everything for the videos
+
+    var video_r = document.getElementById("videoElement_r");
+
+    var source = document.createElement("source")
+
+//set src attribute of source to selected video and load video
+
+    source.setAttribute("src", vid_selected);
+
+//append source as a child of video element in html
+    video_r.appendChild(source);
+
+    });
+  </script>
+</body>
+</html>

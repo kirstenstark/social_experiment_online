@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="de" class="notranslate" translate="no"> 
+    <head>
+        <title>Online Studie</title>
+		<!-- Authors: Kirsten Stark
+       Description: In this component, the participants' computer keyboard is tested
+	   by comparing the keydown entry code with the expected code when a QWERTZ kyeboard
+	   was used. To that end, the participant is asked toy type the work ägyptisch. 
+	   If a different keyboard layout is detected, the participant is excluded from the study and receives a screenout message.
+	   CITATION: Stark, K. (2021). Typing_RTs_JS. GitHub Repository.
+//            https://github.com/kirstenstark/typing_RTs_JS
+       License: MIT -->
+        <meta charset="utf-8">
+        <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.2.1/jquery.min.js"></script>
+
+        <!-- Plugins required to run experiment -->
+        <script src="jatos.js"></script>
+        <script src="jspsych-6.3.1/jspsych.js"></script>
+        <script src="custom-plugins/jspsych-keyboard_screen.js"></script>
+		<!--script src="jspsych-6.3.1/plugins/jspsych-survey-multi-choice.js"></script-->
+        <link href="jspsych-6.3.1/css/jspsych.css" rel="stylesheet"></link>
+        <script src="libs/jquery-3.1.1.min.js"></script>
+  </head>
+  <style> 
+  /*custom styling of the consent form container */
+  
+  div.consent_form {
+
+    position: relative;
+    top:45%;
+    left: 50%;
+    height: 600px;
+    width: 900px;
+    margin: -300px 0 0 -450px;
+
+  }
+
+  </style>
+
+
+<!-- no html body - all jsPsych content is created via the script tag -->
+<script>
+
+//create empty timeline
+
+var timeline = [];
+
+//var video_audio={
+//       type: 'survey-multi-choice',
+//       questions:[{prompt: '<strong>Verfügt Ihr Computer über eine funktionierende Kamera/Webcam und ein funktionierendes Mikrofon?</strong>', options:['ja', 'nein'], required: true, horizontal: true, name:'video_audio_access'}],
+//       button_label: 'Weiter',
+//       preamble: "Bitte vergewissern Sie sich, dass Sie Ihrem Internetbrowser Zugriff auf Ihr Mikrophon und Ihr Video geben können, da Sie nur dann am Experiment teilnehmen können!",
+//       data:{scale: "audio_video_access" }
+// };
+// timeline.push(video_audio);
+var keyboard_screen = {
+  type: 'keyboard_screen',
+  button_label: 'Los gehts!',
+  on_finish: function(trial_data) { 
+    //console.log(trial_data.keyboard);
+    if(trial_data.keyboard == "NO_QWERTZ") {
+      console.log( "end study")
+    }
+  }
+};
+//push keyboard scren to timeline
+ timeline.push(keyboard_screen);
+
+
+jatos.onLoad(function() {
+
+  // select block order for current participant!
+		initBatchConditions();
+		$('#continueButton').prop('disabled', false);
+
+	// We use JATOS' Batch Session to store which conditions are available.
+	// If this is the first run we have to initialize the Batch Session with 
+	// the data from the component's JSON input. You can 'reset' the conditions
+	// by deleting them from the Batch Session.
+	function initBatchConditions() {
+		// Check if 'conditions' are not already in the batch session
+		if (!jatos.batchSession.defined("/conditions")) {
+			// Get the count of each condition
+			var conditionCounts = jatos.componentJsonInput.conditionCounts;
+			var conditions = [];
+			// Fill the array with conditions according to the counters
+			fillArrayWithValues(conditions, "cardgamememorytask", conditionCounts.cardgamememorytask);
+			fillArrayWithValues(conditions, "memorytaskcardgame", conditionCounts.memorytaskcardgame);
+			// Put the conditions in the batch session
+			jatos.batchSession.set("conditions", conditions)
+				.fail(initBatchConditions); // If it fails: try again
+		}
+	}
+
+	function fillArrayWithValues(array, value, count) {
+		for (var i = 0; i < count; i++) {
+			array.push(value);
+		}
+	}
+
+	function getNextCondition() {
+		// Get the still available conditions from the Batch Session
+		var conditions = jatos.batchSession.get("conditions");
+		// If no more conditions throw an error
+		if (conditions.length == 0) {
+			$('p').text("Error: max number of workers reached.");
+			throw "Max number of workers reached.";
+		}
+		// Get a random condition
+		var randomIndex = Math.floor(Math.random() * conditions.length);
+		var randomCondition = conditions[randomIndex];
+		// Delete the choosen condition from the array
+		conditions.splice(randomIndex, 1);
+		// Set the changed conditions array in the Batch Session.
+		jatos.batchSession.set("conditions", conditions).fail(function () {
+			randomCondition = getNextCondition(); // If it fails: try again
+		});
+		return randomCondition;
+	}
+
+
+
+  subjectID = jatos.studyResultId;
+  //on Prolific we select the option to gather the participants Prolific ID via the URL - for that we need to read out the ID and store in the jsPsych data
+  jsPsych.init({
+  	timeline: timeline,
+  		on_finish: function() {
+        var nextCondition = getNextCondition();
+        var nextComponentPosition;
+        switch (nextCondition) {
+          case "cardgamememorytask":
+            jatos.studySessionData["task_order"] = "cardgame-memorytask";
+            console.log("cardgame-memorytask");
+            nextComponentPosition = 2;
+            break;
+          case "memorytaskcardgame":
+            jatos.studySessionData["task_order"] = "memorytask-cardgame";
+            console.log("memorytask-cardgame");
+            nextComponentPosition = 2;
+            break;
+		}
+        jsPsych.data.addProperties({
+             subject: subjectID,
+            task_order: jatos.studySessionData.task_order
+        });
+
+        var results_csv = jsPsych.data.get().csv();
+            // jatos.submitResultData(results_csv, jatos.startNextComponent);
+            var promise2 = jatos.uploadResultFile(results_csv, "Id_" + subjectID +"_intro_keyboard_screen.csv");
+            jatos.startNextComponent();
+
+		}
+	});
+})
+</script>
+
+<body></body>
+
+
+
+</html>

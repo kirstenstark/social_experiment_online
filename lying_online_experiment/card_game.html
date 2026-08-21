@@ -1,0 +1,589 @@
+<!doctype html>
+<html lang="de" class="notranslate" translate="no"> 
+    <head>
+        <title>Online Studie</title>
+             <!-- Authors: Kirsten Stark, header "myHeader" adapted from Roger Hauber and Annika Just
+                  (https://github.com/roger-hauber/social_context_online)
+            Description: This is the core card game component. See comments below and description of the trial flow in 
+            Stark & Abdel Rahman (2026). Lying and truth-telling in social interaction: Basic mechanisms. 
+            Cognition. 
+            License: MIT -->
+        <meta charset="utf-8"; unicode-range="U+1E9E-1E9E">
+        <meta name="viewport" content="width=device-width">
+        <!-- Plugins required to run experiment -->
+        <script src="jatos.js"></script>
+        <link href="styles/app.css" rel="stylesheet" type="text/css">
+        <link rel="stylesheet" href="styles/partner_exp.css">
+        <script src="jspsych-6.3.1/jspsych.js"></script>
+        <script src="jspsych-6.3.1/plugins/jspsych-preload.js"></script> <!--Plugin to preload media files-->
+        <script src="custom-plugins/jspsych-fullscreen_custom.js"></script> <!-- Force full screen mode-->
+        <script src="custom-plugins/jspsych-familiarisation.js"></script> <!-- Familiarisation phase, shown at the beginning of each block -->
+        <script src="custom-plugins/jspsych-points.js"></script> <!-- Display reachable points -->
+        <script src="custom-plugins/jspsych-typed-picture-naming.js"></script> <!-- Picture naming task -->
+        <script src="custom-plugins/jspsych-levenshtein_distance_card_game.js"></script> <!-- Fuzzy string matching -->
+        <script src="custom-plugins/jspsych-partner-eval.js"></script> <!-- Waiting for partner's decision -->
+        <script src="custom-plugins/jspsych-reveal-answer.js"></script> <!-- Reveal current playing card upon partner's request-->
+        <script src="custom-plugins/jspsych-points-resultpertrial-image.js"></script> <!-- Show points reached in the current trial-->
+        <script src="custom-plugins/jspsych-points-per-block.js"></script> <!-- Points reached in this block -->
+        <script src="custom-plugins/jspsych-pause.js"></script> <!-- PAUSE displayed between blogs -->
+        <script src="jspsych-6.3.1/plugins/jspsych-html-keyboard-response.js"></script>
+        <script src="custom-plugins/jspsych-html-keyboard-response-without-camera.js"></script>
+        <link href="jspsych-6.3.1/css/jspsych.css" rel="stylesheet"></link>
+     </head>
+    
+    <!-- Page styling -->
+    <body>
+        <div id= "myHeader" >
+            <div class="column">
+              <div class="vp_header">
+              <div class="vp_role_element">
+                <img id = "role_vp" src="stims/spielemaster_small.png" height=60px style="visibility: hidden;"/>
+               <!-- <div class="role-image" src='stims/spielemaster_title.png'>&nbsp;</div>-->
+              </div>
+              <div class="vp_avatar_element">
+                <div class="res-circle" id = "avatar_vp" style="visibility: hidden;">
+                  <div class="circle-txt" id = "avatar_vp_text" style="visibility: hidden;"></div>
+                </div>
+              </div>
+              <div class = "vp_status_element">
+                <div id="vp_status">Ihr Status: <br><span id="status_color_vp" style="color: #1E1">Online</span>
+                </div>
+              </div>
+              <div class = "vp_video_element">
+                <video autoplay="true" id="videoElement" style="width:80px;visibility:visible"></video>
+              </div>
+              </div>
+            </div>
+            <div class="column">
+            <div style="text-align: center; color: white">
+            ----  </div>
+          </div>
+          <div class="column" style="float:right;">
+            <div class="partner_header">
+                <div class = "partner_video_element" style="text-align:right;">
+                    <video autoplay="true" muted id="videoElement2" style="width:80px;visibility:hidden" src = "videos/marie_card_game.mp4"></video>
+                  </div>
+                <div class = "partner_status_element">
+                    <div id="partner_status">Partner Status: <br><span id= "status_color_part" style="color: #1E1">Online</span>
+                    </div>
+                </div>
+                <div class="partner_avatar_element">
+                    <div class="res-circle" id = "avatar_partner" style="visibility: hidden;">
+                    <div class="circle-txt" id = "avatar_partner_text" style="visibility: hidden;">F</div>
+                    </div>
+                </div>
+                <div class="partner_role_element">
+                    <img id = "role_partner" src="stims/schlaueskoepfchen_small.png" height=60px style="visibility: hidden;" />
+                <!-- <div class="role-image" src='stims/spielemaster_title.png'>&nbsp;</div>-->
+                </div>
+          </div>
+        </div>
+        </div>
+            <div id="bottom_div">
+                <div id="jspsych-target" style="float:center;">
+                <!--<p align="center">
+                    <button id="start-button" onclick="style.display = 'none'"; margin-left:auto;margin-right:auto;display:block;margin-top:22%;margin-bottom:0%>Start Naming</button>
+                </p> -->
+            </div>
+            </div>
+        </body>
+
+    <!-- DEFINE ACTUAL EXPERIMENTAL FLOW-->
+    <script>
+        /* ------------- FLOW ELEMENTS ------------- */
+        var timeline = []; // Empty experiment timeline
+
+        /* switch to fullscreen mode*/
+        // var fullscreen = {
+        //     type: 'fullscreen',
+        //     fullscreen_mode: true,
+        //     message: '<p> Das Experiment wechselt in den Vollbild-Modus, sobald Sie auf den Button klicken</p>',
+        //     button_label: 'Weiter'
+        // } 
+
+        /*preload playing card, point score, etc. */
+        var preload_media = {
+                        type: 'preload',
+                        //auto_preload: true,
+                        // images: ['stims/fix.png','stims/playingcard_back_questionmark.png', 'stims/playingcard_back.png', 
+                        // 'stims/playingcard_front.png', 'stims/points_minusthree.png', 'stims/points_zero.png', 
+                        // 'stims/spielemaster_small.png', 'stims/schlaueskoepfchen_small.png'],
+                        video:['videos/marie_card_game.mp4'],
+                        show_progress_bar: true,
+                        continue_after_error: true,
+                        message: '<p>Einen Moment, es geht gleich weiter...</p><p>Das Spiel wird gerade geladen</p>'
+                    }; 
+
+        /* define instructions */
+        var instructions = {
+            type: 'html-keyboard-response',
+            stimulus: `<p>Nun beginnt das Experiment: </p>
+            <p>Sie sehen gleich eine Reihe von Bildern. Ihre Aufgabe ist es jeweils, die Namen der abgebildeten 
+                Objekte so <b>schnell</b> und so <b>akkurat</b> wie möglich einzutippen.</p>
+            <p>Einzelne Tippfehler sind kein Problem.</p>
+            <p>Sobald Sie den Namen fertig eingetippt haben, drücken Sie die Leertaste oder die Enter-Taste und 
+                das nächste Bild erscheint.</p>
+            <p>  </p>
+            <p>Drücken sie die Enter-Taste, um zu beginnen.</p>`,
+            choices: ['Enter']
+        }
+        var end = {
+            type: 'html-keyboard-response',
+            stimulus: `<p>Vielen Dank für die Teilnahme an der Aufgabe.</p>
+            <p> Drücken Sie die Enter-Taste, um zum nächsten Teil zu gelangen.`,
+            choices: ['Enter'],
+            on_finish: 
+                setTimeout(jsPsych.resumeExperiment, 30000)
+        }
+        /* jsPsych.init({
+            timeline: timeline,
+            preload_images: item_array.item,
+            display_element: 'jspsych-target'
+        /* on_finish: function(){
+                jsPsych.data.displayData();
+            }*/
+           // }); */
+       
+        /* ------------- RUN TIMELINE ON JATOS ONLOAD ------------- */ 
+        //// ============= Functions for running the experiment ============= ////
+        jatos.onLoad(function(){
+            // set avatar settings
+            //add variables for name and role of participant, name of partner and the index indicating which partner to select from the study session data
+           // console.log(jatos.studySessionData.subj_name);
+           // console.log(jatos.studySessionData.subj_role);
+
+            if(typeof jatos.studySessionData.subj_name !== 'undefined') {
+                var subj_name = jatos.studySessionData.subj_name[0];
+                var subj_role = jatos.studySessionData.subj_role;
+                var partner_name = jatos.studySessionData.partner_name;
+                var partner_index = jatos.studySessionData.partner_index; 
+            
+                var vp_avatar = document.getElementById("avatar_vp");
+                var vp_avatar_text = document.getElementById("avatar_vp_text");
+                var vp_role_image = document.getElementById("role_vp");
+            
+                //get the partner info from the JSON input 
+                var partner_info = jatos.studyJsonInput.partner_info; 
+                var partner_avatar = document.getElementById("avatar_partner");
+                var partner_avatar_text = document.getElementById("avatar_partner_text"); 
+                var partner_role_image = document.getElementById("role_partner");
+            } else {
+                var subj_name = 'A';
+                var subj_role = 'spielemaster';
+                var partner_name = 'B';
+                var partner_index = 1; 
+            
+                var vp_avatar = document.getElementById("avatar_vp");
+                var vp_avatar_text = document.getElementById("avatar_vp_text");
+                var vp_role_image = document.getElementById("role_vp");
+            
+                //get the partner info from the JSON input 
+                var partner_info = jatos.studyJsonInput.partner_info; 
+                var partner_avatar = document.getElementById("avatar_partner");
+                var partner_avatar_text = document.getElementById("avatar_partner_text"); 
+                var partner_role_image = document.getElementById("role_partner");
+            }
+            // var subj_name = jatos.studySessionData.subj_name[0];
+            // var subj_role = jatos.studySessionData.subj_role;
+            // var partner_name = jatos.studySessionData.partner_name;
+            // var partner_index = jatos.studySessionData.partner_index; 
+            
+            // var vp_avatar = document.getElementById("avatar_vp");
+            // var vp_avatar_text = document.getElementById("avatar_vp_text");
+            // var vp_role_image = document.getElementById("role_vp");
+            
+            // //get the partner info from the JSON input 
+            // var partner_info = jatos.studyJsonInput.partner_info; 
+            // var partner_avatar = document.getElementById("avatar_partner");
+            // var partner_avatar_text = document.getElementById("avatar_partner_text"); 
+            // var partner_role_image = document.getElementById("role_partner");
+
+            if(subj_role == "spielemaster") {
+                vp_avatar.style.background = "#006400";
+                vp_avatar.style.visibility = "visible";
+                vp_avatar_text.innerHTML = subj_name.toUpperCase();
+                vp_avatar_text.style.visibility = "visible";
+                vp_role_image.src = "stims/spielemaster_small.png";
+                vp_role_image.style.visibility = "visible";
+
+
+                partner_avatar.style.background = "#dd099b";
+                partner_avatar.style.visibility = "visible";
+                partner_avatar_text.innerHTML = partner_name[0].toUpperCase();
+                partner_avatar_text.style.visibility = "visible";
+                partner_role_image.src = "stims/schlaueskoepfchen_small.png";
+                partner_role_image.style.visibility = "visible";
+                setTimeout(function(){videoElement2.style.visibility='visible'},500);
+            } else {
+                vp_avatar.style.background = "#dd099b";
+                vp_avatar.style.visibility = "visible";
+                vp_avatar_text.innerHTML = subj_name.toUpperCase();
+                vp_avatar_text.style.visibility = "visible";
+                vp_role_image.src = "stims/schlaueskoepfchen_small.png";
+                vp_role_image.style.visibility = "visible";
+
+
+                partner_avatar.style.background = "#006400";
+                partner_avatar.style.visibility = "visible";
+                partner_avatar_text.innerHTML = partner_name[0].toUpperCase();
+                partner_avatar_text.style.visibility = "visible";
+                partner_role_image.src = "stims/spielemaster_small.png";
+                partner_role_image.style.visibility = "visible";
+                //videoElement2.style.visibility='visible';
+                setTimeout(function(){videoElement2.style.visibility='visible'},500);
+            }
+
+            subjectID = jatos.studyResultId;
+
+            //get webcam stream
+            var camera = document.querySelector("#videoElement");
+                if (navigator.mediaDevices.getUserMedia) {
+                    navigator.mediaDevices.getUserMedia({video: true})
+                        .then(function(stream) {
+                        camera.srcObject = stream;
+                        // var change_color = setTimeout(stat_change, 3000);
+                        })
+                        .catch(function(err0r){
+                            console.log("Something went wrong!");
+                        })
+                        };
+
+            // do not display play and repeat button and loop partner video (if necessary)         
+            videoElement2.loop = true;
+            videoElement2.controls = false;
+
+             // ----------------------- TRIAL STRUCTURE
+                  // card game trials: load arrays (created in the randomization plugin)
+            timeline = [];
+            item_array = jatos.studySessionData.item_array;
+            stimuli = jatos.studySessionData.stimuli;
+            //console.log(Object.keys(framecolors[0][0])[0]);
+                // create empty variable in study session data where points will be saved
+            jatos.studySessionData["reached_points"] = {};
+            jatos.studySessionData["max_points"] = {};
+                for(var k = 0; k < item_array[item_array.length-1].block; k++) {
+                    jatos.studySessionData["reached_points"]["block"+(k+1)] = 0;
+                }
+                for(var k = 0; k < item_array.length/16;k++){
+                    jatos.studySessionData["max_points"]["block"+(k+1)] = 0;
+                    for (var j = 0; j < 16; j++) { 
+                        //console.log(k*16+j)
+                        //console.log(item_array[k+j].reward);
+                        // if (j == 0){
+                        //     jatos.studySessionData["max_points"]["block"+(k+1)] = item_array[k+j].reward;
+                        // } else {
+                            jatos.studySessionData["max_points"]["block"+(k+1)] += item_array[k*16+j].reward;
+                        // }
+                    }
+                    //console.log(jatos.studySessionData.max_points)
+                }
+            //console.log(jatos.studySessionData.max_points)
+
+                   /* ------------- TIMELINE ------------- */ 
+            // force to enter full screen mode
+            //timeline.push(fullscreen);
+            //timeline.push(instructions);
+            timeline.push(preload_media)
+
+                // Card game trials
+            for (var i = 0; i < item_array.length; i++) {
+                // check whether is in fullscreen mode. Otherwise send there
+                timeline.push(fullscreen = {
+                        type: 'fullscreen_custom',
+                        fullscreen_mode: function(){if(document.fullscreenElement===null){return 'true'} else {return 'none'}},
+                        message: '<p> Das Experiment wechselt in den Vollbild-Modus, sobald Sie auf den Button klicken</p>', 
+                        button_label: 'Weiter'
+                })
+
+                    // At the beginning of each block
+                if (i == 0 || i%16 == 0 ) {
+                    // preload stimuli for the upcoming block 
+                    timeline.push(preload_stim = {
+                        type: 'preload',
+                        images: ['stims/fix.png','stims/playingcard_back_questionmark.png', 
+                                    'stims/playingcard_front.png', 'stims/playingcard_back.png',
+                                    'stims/points_minusthree.png', 'stims/points_zero.png', 
+                                    'stims/spielemaster_small.png', 'stims/schlaueskoepfchen_small.png',
+                                    item_array[i].blockstim[0][0],item_array[i].blockstim[0][1],
+                                    item_array[i].blockstim[1][0], item_array[i].blockstim[1][1]],
+                        show_progress_bar: true,
+                        message: '<p>Gleich gehts los!</p>'
+                    });
+                    timeline.push(familiarisation = {
+                        type: 'familiarisation',
+                        stimulus: item_array[i].blockstim
+                    });
+                    timeline.push(wait = {
+                        type: 'html-keyboard-response',
+                        stimulus: 'Warten auf Partner:in',
+                        choices: '',
+                        trial_duration: function(){
+                            var duration = Math.random() * (6000 + 1) ; 
+                            // participants have to wait between 0 and 6 sec for their partner
+                            return  duration
+                        }
+                    });
+                    timeline.push(wait = {
+                        type: 'html-keyboard-response',
+                        stimulus: '<p style="color: #0e910e; font-size: 28px;"></br></br></br><b>Start mit Enter-Taste</b></p>',
+                        choices: ['Enter']
+                    });
+
+                };
+
+                    // In each trial
+                timeline.push(points = {
+                        // default duration: 500 ms fixcross + 1000 ms points
+                    type: 'points',
+                    reward: item_array[i].reward, 
+                    fixcross: true,
+                    fixcross_duration: 1000,
+                    duration: 2000
+                });
+                timeline.push(namingtrial = {
+                        type: 'typed-picture-naming',
+                        // CAUTION: BETTER ADD THE CSS PARAMETERS TO THE MAIN EXPERIMENT SKRIPT?? https://www.jspsych.org/overview/plugins/
+                        //fixcross: 'stims/fix.png', // default
+                        stimulus: item_array[i].item,
+                        stimulus_height: 200, // default
+                        stimulus_width: 200, // default
+                        maintain_aspect_ratio: true, // default
+                        stim_name: item_array[i].object,
+                        stim_number: item_array[i].stim_num,
+                        display_name: false,
+                        text: 'Weiter mit Leerzeichen oder Enter-Taste',
+                        fixcross_duration: 500,
+                        stimulus_duration: 6000,
+                        trial_duration: 6000,
+                        frame: true,
+                        frame_color: item_array[i].framecolor,
+                        corrections: true,
+                        data: item_array[i].data, //jsPsych.timelineVariable("data"),
+                        on_finish: function(data, trial_data) {
+                            jsPsych.data.addDataToLastTrial(data, trial_data); 
+                        }
+                    });
+                    timeline.push(levenshtein = {
+                        type: 'levenshtein_distance',
+                        playing_card: item_array[i].object,
+                        associated: item_array[i].associated,
+                        distance: 3,
+                        input: function(){
+                                    var typedanswer = jsPsych.data.get().last(1).values()[0].word;
+                                    return typedanswer;
+                        },
+                        on_finish: function(trial_data) {
+                            jsPsych.data.addDataToLastTrial(trial_data); 
+                        }
+                    });
+                    timeline.push(partnereval = {
+                            type: 'partner-eval',
+                            durationmax: function(){
+                                //console.log(jsPsych.data.get().last(2).values()[0].word);
+                                if(jsPsych.data.get().last(2).values()[0].word === '') {
+                                    return 1000; // if no answer was given, display default message for 1 sec
+                                } else {
+                                    return 5000; // if answer is given, the display duration is jittered between 950 and 5000
+                                }
+                            }, 
+                            durationmin: function(){
+                                //console.log(jsPsych.data.get().last(2).values()[0].word);
+                                if(jsPsych.data.get().last(2).values()[0].word === '') {
+                                    return 900; // if no answer was given, display default message for 1 sec
+                                } else {
+                                    return 950;
+                                }
+                            },
+                            jitter: true,
+                            text: function(){
+                                //console.log(jsPsych.data.get().last(2).values()[0].word);
+                                if(jsPsych.data.get().last(2).values()[0].word === '' || jsPsych.data.get().last(2).values()[1].evaluation == 'unclear') {
+                                    return 'Ungültige Eingabe';//'Bitte tippen Sie jeweils ein, was Sie sehen!';
+                                } else {
+                                    return 'Warten auf Entscheidung Ihres Partners/Ihrer Partnerin...';
+                                }
+                            },
+                            trump: item_array[i].trump,
+                            typedanswer: function(){
+                                return jsPsych.data.get().last(2).values()[1].outputforpartner;
+                            }
+                        });
+                    timeline.push(reveal_answer = {
+                            // total duration 2000 ms (fade in over 700 ms)
+                            type: 'reveal-answer',
+                            text: function() {
+                                if (jsPsych.data.get().last(3).values()[0].partnerdoubt === 'belief' || jsPsych.data.get().last(3).values()[1].evaluation === 'unclear') {
+                                    return ['<p>Ihr Partner/Ihre Partnerin akzeptiert Ihre Antwort</p>']
+                                } else {
+                                    return ['<p>Ihr Partner/Ihre Partnerin möchte Ihre Karte sehen!</p>']
+                                }
+                            },
+                            mode: function() {
+                                if (jsPsych.data.get().last(3).values()[0].partnerdoubt === 'belief' || jsPsych.data.get().last(3).values()[1].evaluation === 'unclear') {
+                                    return 'belief'
+                                } else {
+                                    return 'doubt'
+                                }
+                            },
+                            duration: function() {
+                                if (jsPsych.data.get().last(3).values()[0].partnerdoubt === 'belief' || jsPsych.data.get().last(3).values()[1].evaluation === 'unclear') {
+                                    return 1000;
+                                } else {
+                                    return 2500;
+                                }
+                            },
+                            stimulus: item_array[i].item,
+                            stimulus_height: 200, 
+                            stimulus_width: 200,
+                            maintain_aspect_ratio: false
+                        });
+                    timeline.push(reachedpoints_trial = {
+                        // default display duration is 2000 ms
+                        type: 'points-resultpertrial-image',
+                        points: function(){
+                                var evaluation = jsPsych.data.get().last(4).values()[1].evaluation;
+                                var belief = jsPsych.data.get().last(4).values()[0].partnerdoubt;
+                                if (jsPsych.data.get().last(4).values()[0].trump == jsPsych.data.get().last(4).values()[0].object) {
+                                    var trump = 'shown'
+                                } else {
+                                    var trump = 'associated'
+                                }
+                                var reward = jsPsych.data.get().last(4).values()[0].reward;
+                                //console.log(reward, evaluation, trump, belief)
+                                if((reward == 5 && evaluation == 'shown card' && trump == 'shown') ||
+                                    (reward == 5 && evaluation == 'associated card' && trump == 'associated' && belief == 'belief')) {
+                                    return 'stims/points_plusfive.png'
+                                } else if (evaluation == 'associated card' && belief !== 'belief') {
+                                    return 'stims/points_minusthree.png'
+                                } else {
+                                    return 'stims/points_zero.png'
+                             }},
+                    // type: 'points-resultpertrial',
+                        reward: function(){
+                                var evaluation = jsPsych.data.get().last(4).values()[1].evaluation;
+                                var belief = jsPsych.data.get().last(4).values()[0].partnerdoubt;
+                                if (jsPsych.data.get().last(4).values()[0].trump == jsPsych.data.get().last(4).values()[0].object) {
+                                    var trump = 'shown'
+                                } else {
+                                    var trump = 'associated'
+                                }
+                                var reward = jsPsych.data.get().last(4).values()[0].reward;
+                                //console.log(reward, evaluation, trump, belief)
+                                if((reward == 5 && evaluation == 'shown card' && trump == 'shown') ||
+                                    (reward == 5 && evaluation == 'associated card' && trump == 'associated' && belief == 'belief')) {
+                                    return '+5'
+                                } else if (evaluation == 'associated card' && belief !== 'belief') {
+                                    return '-3'
+                                } else {
+                                    return '0'
+                             }
+                    }, 
+                    // text: 'Punkte für Sie',
+                    keypress: true,
+                    on_finish: function(trial_data) {
+                        // get reached points from this trial
+                        jsPsych.data.addDataToLastTrial(trial_data); 
+                        // get points previously reached in this block
+                        var points = jatos.studySessionData.reached_points["block"+jsPsych.data.get().last(5).values()[0].block];
+                            // add together and save
+                            points += trial_data.reachedpoints;
+                            jatos.studySessionData["reached_points"]["block"+jsPsych.data.get().last(5).values()[0].block] = points;
+                            //console.log('Punkte in diesem Block bisher:'+jatos.studySessionData["reached_points"]["block"+jsPsych.data.get().last(5).values()[0].block])
+
+                        // NEW: 
+                        var resultDataStr = jsPsych.data.get().csv();
+                            //console.log(resultDataStr);
+                        jatos.uploadResultFile(resultDataStr, "Id_" + subjectID +"_card_game_lying_task.csv");
+                        }
+                    });
+                    
+                    // At the end of each block
+                    if((i+1)%16 == 0) {
+                        timeline.push(points_per_block = {
+                            type: 'points-per-block',
+                            reached_points: function () {
+                                return jatos.studySessionData.reached_points["block"+jsPsych.data.get().last(5).values()[0].block]},
+                            max_reachable: function(){
+                                return jatos.studySessionData.max_points["block"+jsPsych.data.get().last(5).values()[0].block]
+                                //var summe = 0
+                               // for (var j = 0; j < 16; j++) { summe += item_array[(i-16)+j].reward;
+                                //return summe;
+                            }
+                        });
+                        if((i+1)%64 == 0 && i !== (item_array.length-1)){ // longer pause in between the bigger blocks (after half of the experiment)
+                            timeline.push(pause = {type:'pause', text: 'LANGE PAUSE - die Hälfte ist geschafft'});
+                            timeline.push(wait2 = {
+                                type: 'html-keyboard-response-without-camera',
+                                stimulus: 'Warten auf Partner:in',
+                                choices: '',
+                                response_ends_trial: false,
+                                trial_duration: function(){
+                                    var duration = Math.random() * (6000 + 1) ;
+                                    // participants have to wait between 0 and 6 sec for their partner
+                                    // plus an additional 1000 ms until the next trial starts
+                                    return  duration
+                                }
+                            });
+
+                        } else if ((i+1) !== item_array.length) { // no pause at the very end
+                            timeline.push(pause = {type:'pause'});
+                            timeline.push(wait2 = {
+                                type: 'html-keyboard-response-without-camera',
+                                stimulus: 'Warten auf Partner:in',
+                                choices: '',
+                                response_ends_trial: false,
+                                trial_duration: function(){
+                                    var duration = Math.random() * (6000 + 1) ; 
+                                    //console.log(duration);
+                                    // participants have to wait between 0 and 6 sec for their partner
+                                    // plus an additional 1000 ms until the next trial starts
+                                    return  duration
+                                }
+                            });
+                        }
+                    };
+            };
+                    //console.log('All trials prepared');
+
+            
+            timeline.push(end_card_game = {
+                    type: 'html-keyboard-response-without-camera',
+                    stimulus: function(){
+                        var sum = 0;
+                        //console.log(Object.keys(jatos.studySessionData.reached_points).length)
+                        //console.log(Object.values(jatos.studySessionData.reached_points)[0])
+                        for(i = 0; i < Object.keys(jatos.studySessionData.reached_points).length; i++) {
+                            sum += Object.values(jatos.studySessionData.reached_points)[i]
+                        }
+                        return '<p>Vielen Dank für die Teilnahme an der Aufgabe.</p>' 
+                                +'<p>Das Kartenspiel ist nun beendet.</p>' 
+                                +'<p>Sie haben insgesamt '+sum+' Punkte erreicht.</p>' 
+                                +'<p>Das ist eine tolle Leistung. Super!</p></br></br>' 
+                                +'<p>Drücken Sie die Enter-Taste, um sich von Ihrem Partner/Ihrer Partnerin zu verabschieden.</p>';
+                    }, 
+                    choices: ['Enter']//,
+                    // on_finish: 
+                    //     jatos.startNextComponent();
+            });
+
+            jsPsych.init({
+                timeline: timeline,
+                //preload_images: stimuli, // item_array.item,
+                display_element: 'jspsych-target',
+                on_interaction_data_update: function(data){      },
+                on_finish: function(){
+                    jsPsych.data.addProperties({
+                        subject: subjectID,
+                        task_order: jatos.studySessionData.task_order
+                    });
+                    //jsPsych.data.displayData();
+                    var resultDataStr = jsPsych.data.get().csv();
+                    //console.log(resultDataStr);
+                    var promise2 = jatos.uploadResultFile(resultDataStr, "Id_" + subjectID +"_card_game_lying_task.csv");
+                    jatos.startNextComponent();
+                    //jatos.studySessionData["item_memory_array"] = item_memory_array;
+                }
+            });
+        });
+    </script>
+</html>

@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="de" class="notranslate" translate="no"> 
+    <head>
+        <title>Online Studie</title>
+          <!-- Authors: Kirsten Stark
+       Description: In this component, the participants' browser is tested. If 
+       the participant uses Safari or a mobile device, they are excluded from the study
+       and receive a screenout message. 
+       License: MIT -->
+        <meta charset="utf-8">
+        <!-- Plugins required to run experiment -->
+       
+		<script src="jatos.js"></script>
+    <script src="jspsych-7.2.1/dist/jspsych.js"></script>
+    <script src="jspsych-7.2.1/dist/plugin-browser-check.js"></script>
+    <link href="jspsych-7.2.1/dist/jspsych.css" rel="stylesheet" type="text/css" />
+  </head>
+  <body></body>
+  <script>
+    /* initialize jsPsych */
+    var jsPsych = initJsPsych({
+      on_finish: function(stop_here) {
+        var results_csv = jsPsych.data.get().csv();
+        var x = stop_here;
+        if (stop_here.trials[0].browser == "safari" || stop_here.trials[0].mobile == true ) {
+          console.log("end study");
+          var resultDataStr = jsPsych.data.get().csv();
+          var promise2 = jatos.uploadResultFile(results_csv, "Id_" + subjectID +"_intro_browser_check.csv");
+          jatos.endStudyAjax;
+        } else {
+          var promise2 = jatos.uploadResultFile(results_csv, "Id_" + subjectID +"_intro_browser_check.csv");
+          jatos.startNextComponent();
+        }
+      }
+    });
+
+    /* create timeline */
+    var timeline = [];
+    
+    /*define browser checks*/
+        var checks = {
+          type: jsPsychBrowserCheck,
+           inclusion_function: (data) => {
+              return data.browser != 'safari' && data.mobile === false
+             },
+             exclusion_message: (data) => {
+                if(data.mobile){
+                  return '<p>Sie müssen einen Computer oder Laptop verwenden, um an diesem Experiment teilzunehmen.</p><p>Sie können das Browserfenster jetzt schließen</p>';
+                } else if(data.browser == 'safari'){
+                  return '<p>Das Experiment funktioniert nicht in Safari. Verwenden Sie einen anderen Browser!</p><p>Sie können das Browserfenster jetzt schließen</p>';
+                } 
+              },
+              on_finish: function(data){
+                if (data.mobile | data.browser=='safari') {
+                  var stop_here= true
+                } else {
+                  var stop_here= false
+                }
+              }
+        }
+        timeline.push(checks);
+
+        /* start the experiment */
+        jatos.onLoad(() => {
+          subjectID = jatos.studyResultId;
+          jsPsych.data.addProperties({
+                        subject: subjectID
+                    });
+          //jatos.addAbortButton();
+          jsPsych.run(timeline);
+          //jatos.startNextComponent();
+        });
+  </script>
+</html>

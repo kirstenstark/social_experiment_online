@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="de" class="notranslate" translate="no"> 
+    <head>
+        <title>Online Studie</title>
+          <!-- Authors: Kirsten Stark
+            Description: This component is a simple transition between the two tasks: 
+            if the participant already completed the card game, they will be informed that they will now complete the control task.
+            If the participant already completed the control task, they will be informed that they will now complete the card game.
+            For the experiment flow, this component codes which task to jump to next. 
+            License: MIT -->
+        <meta charset="utf-8">
+		<script src="jatos.js"></script>
+    <script src="jspsych-6.3.1/jspsych.js"></script>
+    <script src="jspsych-6.3.1/plugins/jspsych-instructions.js"></script>
+    <link href="jspsych-6.3.1/css/jspsych.css" rel="stylesheet"></link>
+  </head>
+  <script>
+  
+jatos.onLoad(function() {
+  subjectID = jatos.studyResultId;
+  subjectID = jatos.studyResultId;
+  var task_order = jatos.studySessionData.task_order;
+  var transition_text = {
+      type: 'instructions',
+        pages: function(){
+          if(task_order == "cardgame-memorytask") {
+            return ["<p>Vielen Dank nochmal für die Teilnahme am Kartenspiel!</p><p>Nachdem nun die erste Aufgabe abgeschlossen ist, möchten wir zur Kontrolle noch eine kürzere, einfache Gedächtnisaufgabe mit Ihnen durchführen.</p>"]
+          } else {
+            return ["<p>Vielen Dank nochmal für die Teilnahme an der Kontroll-Gedächtnisaufgabe!</p><p>Nachdem nun die erste Aufgabe abgeschlossen ist, möchten wir das Kartenspiel mit Ihnen durchführen.</p>"]
+          }},
+        show_clickable_nav: true  ,
+        button_label_next: 'Weiter',
+        allow_backward: false,
+        allow_keys: true
+      };
+      jsPsych.init({
+        timeline: [transition_text],
+        on_finish: function(){
+          // jsPsych.data.addProperties({
+          //               subject: subjectID
+          //           });
+          // var results_csv = jsPsych.data.get().csv();
+          //   //jatos.submitResultData(results_csv, jatos.startNextComponent);
+          // var promise2 = jatos.uploadResultFile(results_csv, "Id_" + subjectID +"_transition.csv");
+          if(jatos.studySessionData.task_order == "cardgame-memorytask"){ 
+              // if card game was first, the memory task will follow now second --> continue with memory task 
+              jatos.startComponentByPos(16);//jatos.startComponent(84); // component memory_task_instructions
+          } else if (jatos.studySessionData.task_order == "memorytask-cardgame") {
+              // if the memory task was first, the card game will follow now
+              jatos.startComponentByPos(5);//jatos.startComponent(74); // component card_game_first_instructions_and_demographics
+          }
+          //jatos.startNextComponent();
+        }
+      });
+});
+  </script>
+  <body></body>
+  </html>

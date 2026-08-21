@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="de" class="notranslate" translate="no"> 
+    <head>
+        <title>Online Studie</title>
+            <!-- Authors: Kirsten Stark
+            Description: In this component, the participant is debrieved about the purpose of the 
+            experiment and informed about the simulation of the social context. 
+            License: MIT -->
+        <meta charset="utf-8">
+        <!--script src="https://ajax.googleapis.com/ajax/libs/jquery/3.2.1/jquery.min.js"></script-->
+        <!-- Plugins required to run experiment -->
+		<script src="jatos.js"></script>
+    <script src="jspsych-6.3.1/jspsych.js"></script>
+    <script src="jspsych-6.3.1/plugins/jspsych-instructions.js"></script>
+		<script src="jspsych-6.3.1/plugins/jspsych-survey-text.js"></script>
+		<script src="jspsych-6.3.1/plugins/jspsych-survey-multi-choice.js"></script>
+    <!--script src="custom-plugins/jspsych-html-slider-response.js"></script-->
+    <link href="jspsych-6.3.1/css/jspsych.css" rel="stylesheet"></link>
+  </head>
+  <script>
+
+
+  var debriefing_something_notable_video = {
+      type: "survey-text",
+      questions: [{prompt: "War an der Videoverbindung oder Ihrem Partner/Ihrer Partnerin etwas komisch?",name: 'something_notable_video_partner', rows: 5, columns: 60, placeholder: "Sie können hier alles angeben. Stichworte sind in Ordnung.", required: false}],
+      button_label: "Weiter",
+      preamble: '',
+      data:{scale: "debriefing_study_something_notable_video_partner: War an der Videoverbindung oder Ihrem Partner/Ihrer Partnerin etwas komisch?"}};
+  
+  var debriefing_first_doubts = {
+      type: "survey-text",
+      questions: [{prompt: "Falls Sie Zweifel an der Echtheit Ihres Partners/Ihrer Partnerin hatten: Wann traten diese erstmals auf?",name: 'first_doubts', rows: 5, columns: 60, placeholder: "Sie können hier alles angeben. Stichworte sind in Ordnung.", required: false}],
+      button_label: "Weiter",
+      preamble: '',
+      data:{scale: "debriefing_partner_first_doubts: Falls Sie Zweifel an der Echtheit Ihres Partners/Ihrer Partnerin hatten: Wann traten diese erstmals auf?"}};
+  var debriefing_real_debriefing = {
+      type: "instructions",
+      pages: ["<p><strong>Aufklärung:</strong></p>"
+      +"<p> Für dieses Experiment haben wir die Situation mit Ihre:r Partner:in vorgetäuscht. Tatsächlich wurden Sie nicht mit einer anderen Person verbunden. Es wurde Ihnen stattdessen eine Video-Aufnahme und Audio-Aufnahme gezeigt.</p>"
+      +"<p>Dies war notwendig, um in allen Versuchsteilnehmenden ein ähnliches Bild der Spielpartner:in hervorzurufen.</p>"
+      +"<p>Ihren Video-Stream und Ihre Aufnahmen haben wir NICHT aufgezeichnet.</p>"
+      +"<p>Das Experiment wurde mit Absicht in den Kontext eines Spiels eingebettet. Die Aussagen, die Sie oder Ihr/Ihre Spielpartner:in im Rahmen des Experiments getätigt haben, sollten als Teil dieses Spiels betrachtet werden, indem die Motivation zu Lügen bzw. zu Täuschen aktiv erzeugt wurde.</p>"
+      +"<p>Vermutlich haben Sie im Rahmen des Experiments deutlich häufiger versucht, Ihren Partner/Ihre Partnerin zu täuschen als Sie es in Ihrem Alltag normalerweise tun. Dies war Ziel des Experiments und lässt somit für sich keine Rückschlüsse auf Ihren oder den Charakter Ihrer 'Partner:in' zu.</p>"
+      +"<p>Ziel dieses Experimentes ist es, die kognitiven Mechanismen zu untersuchen, die der Produktion wahrer und unwahrer Aussagen zu Grunde liegen.</p>"
+      + "<br> Klicken Sie auf \"Weiter\", um zur nächsten Seite zu gelangen!</p>"],
+      show_clickable_nav: true,
+      allow_keys: true,
+      button_label_next: "Weiter",
+      allow_backward: false,
+      data:{scale: "actual_debriefing" }};
+  var fake_context_experience = {
+      type: 'survey-multi-choice',
+      questions:[{prompt: '<strong>Haben Sie vorher schon einmal an einem Experiment</br>mit einem vorgetäuschten sozialen Kontext teilgenommen?</strong>', options:['ja', 'nein'], required: true, horizontal: true, name:'fake_context_experience'}],
+      button_label: 'Weiter',
+      preamble: "",
+      data:{scale: "fake_context_experience: Haben Sie vorher schon einmal an einem Experiment mit einem vorgetäuschten sozialen Kontext teilgenommen?" }
+    };
+  var technical_issues = {
+    type: "survey-text",
+    questions: [{prompt: "Gab es technische Schwierigkeiten?", name: 'technical_issues', rows: 5, columns: 60, placeholder:"Technische Schwierigkeiten", required: false}],
+    button_label: "Weiter",
+    preamble: "",
+    data:{scale: "technical issues: Gab es technische Schwierigkeiten?" }};
+  var debriefing_rest = {
+    type: "survey-text",
+    questions: [{prompt: "Falls Sie noch weitere Anmerkungen zum Experiment haben, können Sie diese hier äußern", name: 'comments', rows: 5, columns: 60, placeholder:"Anmerkungen zum Experiment", required: false}],
+    button_label: "Weiter",
+    preamble: "",
+    data:{scale: "comments: Falls Sie noch weitere Anmerkungen zum Experiment haben, können Sie diese hier äußern" }};
+
+jatos.onLoad(function() {
+  subjectID = jatos.studyResultId;
+      jsPsych.init({
+        // timeline in ExPrak pilot study
+      	//timeline: [debriefing_aim, debriefing_something_notable, debriefing_difficulties, debriefing_success, debriefing_strategy,  debriefing_rating_social_interaction, debriefing_text_social_interaction, debriefing__real_debriefing, debriefing_rest],
+        // timeline in Prolific experiment
+        timeline: [debriefing_something_notable_video, debriefing_first_doubts, debriefing_real_debriefing, fake_context_experience, technical_issues, debriefing_rest],
+        on_finish: function(){
+          jsPsych.data.addProperties({
+                        subject: subjectID,
+                        task_order: jatos.studySessionData.task_order
+                    });
+          var results_csv = jsPsych.data.get().csv();
+            //jatos.submitResultData(results_csv, jatos.startNextComponent);
+          var promise2 = jatos.uploadResultFile(results_csv, "Id_" + subjectID +"_end_debriefing.csv");
+          jatos.startNextComponent();
+        }
+      });
+});
+  </script>
+  <body></body>
+
+
+
+  </html>

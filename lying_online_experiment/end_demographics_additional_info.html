@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="de" class="notranslate" translate="no"> 
+    <head>
+        <title>Online Studie</title>
+            <!-- Authors: Kirsten Stark
+            Description: In this component, the participant provides demographic 
+            information such as handedness and computer typing experience. 
+            They also reply to the BIDR-questionnaire (German version by Winkler et al., 2006)
+            License: MIT -->
+        <meta charset="utf-8">
+        <!-- Plugins required to run experiment -->
+		<script src="jatos.js"></script>
+    <script src="jspsych-6.3.1/jspsych.js"></script>
+    <script src="jspsych-6.3.1/plugins/jspsych-instructions.js"></script>
+		<script src="jspsych-6.3.1/plugins/jspsych-survey-multi-choice.js"></script>
+    <script src="jspsych-6.3.1/plugins/jspsych-survey-likert.js"></script>
+    <link href="jspsych-6.3.1/css/jspsych.css" rel="stylesheet"></link>
+  </head>
+
+  <script>
+  var intro = {  
+          type: "instructions",
+          pages: ["Super, Sie haben beide Experimentalteile erfolgreich absolviert!</p>"+
+          "Wir sind am Ende des Haupt-Experiments, haben aber noch einige Fragen</br>zu Ihrer Person und zu Ihrer Wahrnehmung des Experiments.</br>"],
+          show_clickable_nav: true,
+          allow_keys: false,
+          button_label_next: "Weiter",
+          allow_backward: false 
+      };
+    var mother_tongue = {
+      type: 'survey-multi-choice',
+      questions:[{prompt: '<strong>Sind Sie deutsche/r Muttersprachler:in?</strong>', options: ['ja','nein'], required:true, horizontal: true, name: 'mother_tongue'},
+                  {prompt: '<strong>Welcher Artikel gehört zum folgenden Substantiv? </strong><strong><i>Schreibtischstuhlrollenschmierfett</i></strong>',options:['der', 'die', 'das'], required:true, horizontal: true, name: 'mother_tongue_test'},
+                  {prompt: '<strong>Wie würden Sie Ihre Händigkeit beschreiben?</strong>', options: ['Linkshänder:in', 'Rechtshänder:in', 'Ambidexter/beides'], required: true, horizontal: true, name: 'handedness'}],
+      button_label: 'Weiter',
+      preamble: "",// "<p>Super, Sie haben auch die Gedächtnisaufgabe erfolgreich absolviert.</p>Wir sind nun am Ende des Experiments, haben aber noch ein paar Fragen zu Ihrer Person und zu Ihrer Warhnehmung des Experiments.</br>"
+      data:{scale: "language and handedness" }
+    }
+  //   var education = {
+  //     type: 'survey-multi-choice',
+  //     questions:[{prompt: '<strong>Was ist ihr höchster Bildungsgrad?</strong>', options: ['Schule beendet ohne Abschluss','Noch Schüler:in', 'Volks-, Hauptschulabschluss, Quali', 'Mittlere Reife, Realschul- oder gleichwertiger Abschluss', 'Abgeschlossene Lehre', 'Fachabitur, Fachhochschulreife', 'Abitur, Hochschulreife', 'Bachelor', 'Master', 'Promotion'], required:true}],
+  //     button_label: 'Weiter',
+  // }
+    var hands_and_typing = {
+      type: 'survey-multi-choice',
+      questions:[ {prompt: '<strong>Wie häufig tippen Sie auf einer Computertastatur?</strong>', options:['sehr häufig, d.h. (fast) täglich', 'gelegentlich, d.h. ca. 1-2 mal-pro Woche', 'selten, d.h. weniger als 1-mal pro Woche', 'fast nie'], required: true, name: 'amount_typing'},
+                  {prompt: '<strong>Wie viele Finger benutzen Sie beim Tippen normalerweise? Linke Hand:</strong>', options: [1,2,3,4,5], required: true, horizontal: true, name: 'fingers_l'},
+                  {prompt: '<strong>Wie viele Finger benutzen Sie beim Tippen normalerweise? Rechte Hand:</strong>', options:[1,2,3,4,5], required: true, horizontal: true, name: 'fingers_r'}],
+                 // {prompt: '<strong>Welches sind die sechs ersten Buchstaben in der oberen Buchstabenreihe Ihrer Tastatur?</strong>', options:['QWERTY', 'QWERTZ', 'QÜERTY', 'ÄWERTY', 'AZERTY', 'QZERTY', 'Andere'], required: true, horizontal: true}],
+      button_label: 'Weiter',
+      preamble: "",
+      data:{scale: "typing" }
+    }
+        // Winkler, Kroh, & Spiess (2006):https://www.econstor.eu/bitstream/10419/18472/1/dp579.pdf
+    var kurzskala_BIDR = {
+      type: 'survey-likert',
+      questions:[{prompt: '<strong>xxx</strong>', labels: ['1=trifft überhaupt nicht zu','2', '3', '4', '5','6', '7=trifft voll zu'], required: true, name: 'BIDR1'},
+                  {prompt: '<strong>xxx</strong>', labels: ['1=trifft überhaupt nicht zu','2', '3', '4', '5','6', '7=trifft voll zu'], required: true, name: 'BIDR2-'},
+                  {prompt: '<strong>xxx</strong>', labels: ['1=trifft überhaupt nicht zu','2', '3', '4', '5','6', '7=trifft voll zu'], required: true, name: 'BIDR3'},
+                  {prompt: '<strong>xxx</strong>', labels: ['1=trifft überhaupt nicht zu','2', '3', '4', '5','6', '7=trifft voll zu'], required: true, name: 'BIDR4-'},
+                  {prompt: '<strong>xxx</strong>', labels: ['1=trifft überhaupt nicht zu','2', '3', '4', '5','6', '7=trifft voll zu'], required: true,  name: 'BIDR5'},
+                  {prompt: '<strong>xxx</strong>', labels: ['1=trifft überhaupt nicht zu','2', '3', '4', '5','6', '7=trifft voll zu'], required: true, name: 'BIDR6-'}],
+      button_label: 'Weiter',
+      preamble: "xxx",
+      data:{scale: "BIDR (Winkler et al., 2006)" }
+    }
+jatos.onLoad(function() {
+  subjectID = jatos.studyResultId;
+      jsPsych.init({
+      	timeline:  [intro, mother_tongue, hands_and_typing, kurzskala_BIDR],//[intro, mother_tongue, education, hands_and_typing, kurzskala_BIDR],
+        on_finish: function(){
+          jsPsych.data.addProperties({
+                        subject: subjectID,
+                        task_order: jatos.studySessionData.task_order
+                    });
+          var results_csv = jsPsych.data.get().csv();
+           // jatos.submitResultData(results_csv, jatos.startNextComponent);
+            var promise2 = jatos.uploadResultFile(results_csv, "Id_" + subjectID +"_end_additional_demographics.csv");
+            jatos.startNextComponent();
+        }
+    });
+});
+  </script>
+  <body></body>
+  </html>

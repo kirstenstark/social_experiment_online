@@ -1,0 +1,271 @@
+
+<!doctype html>
+<html lang="de" class="notranslate" translate="no"> 
+    <head>    
+        <title>Online Studie</title>
+        <!-- Authors: Kirsten Stark, adapted from Alina Bienko
+            Description: In this components, the participant replies to several 
+            personality questionnaires that users must implement if needed.
+            License: MIT -->
+        <meta charset="utf-8">
+        <meta http-equiv="X-UA-Compatible" content="ie=edge">
+        <meta name="viewport" content="width=device-width,initial-scale=1">
+        <script src="jatos.js"></script>
+        <!--script defer="defer" src="/assets/javascripts/jatos.js"></script-->
+        <script src="jspsych-7.2.1/dist/jspsych.js"></script>
+        <script src="jspsych-7.2.1/dist/plugin-survey.js" locales="de"></script>
+        <script src="jspsych-7.2.1/dist/plugin-html-keyboard-response.js"></script>
+        <!--script defer="defer" src="jspsych-7.2.1/custom/js/app.js"></script-->
+        <link href="jspsych-7.2.1/custom/css/main.css" rel="stylesheet">
+        <link rel="stylesheet" href="styles/partner_exp.css">
+        <style> 
+        /* .jspsych-display-element {
+                font-size: 18px;
+                } */
+        /*.sv_container {margin-left: 3%; margin-right: 3%}*/
+        .sv_header {width: 80%; text-align: left;}
+        .sv_header__text {font-size: 11px;}
+        </style>
+
+
+
+
+  </head>
+
+  <script>
+
+
+    const jsPsych = initJsPsych({
+        on_finish: function(){
+            jsPsych.data.addProperties({
+                subject: jatos.studyResultId,
+                task_order: jatos.studySessionData.task_order,
+                timeline: order
+            })
+            var resultDataStr = jsPsych.data.get().csv();
+            var promise2 = jatos.uploadResultFile(resultDataStr, "Id_" + jatos.studyResultId +"_end_lying_personality_questionnaire.csv");
+            jatos.startNextComponent();
+        } 
+    }); 
+
+        const timeline = [];
+
+        // Welcome screen
+        timeline.push({
+            type: jsPsychHtmlKeyboardResponse,
+            stimulus: "Im kommenden letzten Block werden Sie einige weitere Fragen beantworten.</p>"+
+            "Wenn Sie mögen, können Sie vorher 5 Minuten Pause machen.</br>"+
+            "Alles Nachfolgende dauert maximal ca. 10-15 Minuten.</br></br>"+
+            "Weiter mit Enter"
+        })
+
+        const aq_promts = [
+            '',
+            '',
+            '',
+            '',
+            '',
+            '',
+            '',
+            '',
+            '',
+            ''
+        ]
+            // AQ-Kurz 
+            const aqkurz = {
+                type: jsPsychSurvey,
+                pages: [
+                [
+                    {
+                    type: 'likert-table',
+                    prompt: 'Lesen Sie jede der folgenden Aussagen sorgfältig durch und entscheiden Sie, welche Aussage am besten auf Sie zutrifft.',
+                    name: 'AQK',
+                    statements: aq_promts.map((prompt, index) => {
+                        return { name: `AQK_Q${index + 1}`, prompt: prompt }
+                    }),
+                    options: ['Stimme überhaupt nicht zu', 'Stimme eher nicht zu', 'Stimme eher zu', 'Stimme voll zu'],
+                    //['Stimme voll zu', 'Stimme eher zu', 'Stimme eher nicht zu', 'Stimme überhaupt nicht zu'],
+                    required: true
+                    }
+                ]
+                ],
+                autocomplete: false,
+                button_label_finish: 'Weiter',
+                data:{scale: "questionnaire1" }
+            }
+
+        // BDI-V
+        const beck_v_promts = [
+            '',
+            '',
+            '',
+            '',
+            '',
+            '',
+            '',
+            '',
+            '',
+            '',
+            '',
+            '',
+            '',
+            '',
+            '',
+            '',
+            '',
+            '',
+            '',
+            '',
+        ]
+        const beck_v = {
+            type: jsPsychSurvey,
+            pages: [
+            beck_v_promts.map((prompt, index) => {
+                return {
+                type: 'likert',
+                prompt: prompt,
+                name: `BDI_Q${index + 1}`,
+                likert_scale_values: [0,1, 2, 3, 4, 5],
+                likert_scale_min_label: 'nie',
+                likert_scale_max_label: 'fast immer',
+                required: true
+                }
+            }),
+            ], 
+            title: 'xxx',
+            button_label_finish: 'Weiter',
+            required_error_text: 'Bitte bewerten Sie diese Aussage',
+            required_question_label:'',
+            data:{scale: "questionnaire5" }
+        }
+  
+        // Dirty Dozen
+        const dirty_dozen_prompts = [
+            '',
+            '',
+            '',
+            '',
+            '',
+            '',
+            '',
+            '',
+            '',
+            '',
+            '',
+            '',
+        ]
+        const dirty_dozen = {
+            type: jsPsychSurvey,
+            pages: [
+            dirty_dozen_prompts.map((prompt, index) => {
+                const prefix = ['M', 'P', 'N'][index % 3]
+                const question_index = Math.floor(index / 3) + 1;
+                const name = `DD_${prefix}${question_index}`;
+                return {
+                type: 'likert',
+                prompt: prompt,
+                name: name,
+                likert_scale_values: [1, 2, 3, 4, 5, 6, 7, 8, 9],
+                likert_scale_min_label: 'trifft überhaupt nicht zu',
+                likert_scale_max_label: 'trifft vollkommen zu',
+                required: true,
+                }
+            }),
+            ], 
+            title: 'xxx',
+            button_label_finish: 'Weiter',
+            required_error_text: 'Bitte bewerten Sie diese Aussage',
+            required_question_label:'',
+            data:{scale: "questionnaire2" }
+        }
+
+        // SIAS
+        const sias_promts = [
+            '',
+            '',
+            '',
+            '',
+            '',
+            '',
+            '',
+            '',
+            '',
+            '',
+            '',
+            '',
+            '',
+            '',
+            '',
+            '',
+            '',
+            '',
+            '',
+            ''
+        ]
+        const SIAS = {
+            type: jsPsychSurvey,
+            pages: [
+            [
+                {
+                type: 'likert-table',
+                name: 'SIAS',
+                prompt: `xxx`,
+                statements: sias_promts.map((prompt, index) => {
+                    return { name: `SIAS_Q${index + 1}`, prompt: prompt }
+                }),
+                options: ['überhaupt nicht (0)', 'ein wenig (1)', 'ziemlich zutreffend (2)', 'stark (3)', 'sehr stark (4)'],
+                required: true,
+                }
+            ]
+            ], 
+            button_label_finish: 'Weiter',
+            data:{scale: "questionnaire3" }
+         };
+
+         const neo_prompts = [
+            '',
+            '',
+            '...'
+        ]
+            // NEO-FFI-Kurz
+            const neo_ffi_kurz = {
+                type: jsPsychSurvey,
+                pages: [
+                [
+                    {
+                    type: 'likert-table',
+                    prompt: 'xxx',
+                    name: 'NEO',
+                    statements: neo_prompts.map((prompt, index) => {
+                        return { name: `NEO_Q${index + 1}`, prompt: prompt }
+                    }),
+                    options: ['Starke Ableh- nung', 'Ableh- nung', 'Neu- tral', 'Zu- stim- mung', 'Starke Zu- stim- mung'],
+                    required: true
+                    }
+                ]
+                ],
+                autocomplete: false,
+                button_label_finish: 'Weiter',
+                data:{scale: "questionnaire4" }
+            }
+
+
+        jsPsych.randomization.repeat([aqkurz, SIAS, dirty_dozen, beck_v, neo_ffi_kurz], 1)
+            .forEach((test) => timeline.push(test));
+
+        var order =[];
+        for(let i = 1; i < timeline.length;i++){
+                order[i]=timeline[i].pages[0][0].name
+                }
+
+        jatos.onLoad(() => {
+            jsPsych.run(timeline);
+        })  ;
+
+
+  </script>
+  <body></body>
+
+
+
+  </html>

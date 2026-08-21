@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="de" class="notranslate" translate="no"> 
+    <head>
+        <title>Online Studie</title>
+        <meta charset="utf-8"; unicode-range="U+1E9E-1E9E">
+
+        <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.2.1/jquery.min.js"></script>
+
+
+
+        <!-- Plugins required to run experiment -->
+
+		<script src="jatos.js"></script>
+    <script src="jspsych-6.3.1/jspsych.js"></script>
+    <script src="jspsych-6.3.1/plugins/jspsych-preload.js"></script> <!--Plugin to preload media files-->
+    <script src="jspsych-6.3.1/plugins/jspsych-instructions.js"></script>
+    <script src="custom-plugins/jspsych-two-images-button-response.js"></script> <!-- newly added-->
+		<script src="jspsych-6.3.1/plugins/jspsych-survey-text.js"></script>
+		<script src="jspsych-6.3.1/plugins/jspsych-survey-multi-choice.js"></script>
+       <link href="jspsych-6.3.1/css/jspsych.css" rel="stylesheet"></link>
+
+        <!-- Authors: Roger Hauber and Annika Just, adapted by Kirsten Stark
+                  (https://github.com/roger-hauber/social_context_online)
+         Description: In this components, the participants provides their gender, age, a name or pseudonym, 
+                      and their current occupation. Age and gender are used for the demogrpahic description
+                      of the sample. All information is used as a minimal description of the participant 
+                      supposedly shared with the partner. The participant also chooses a role for the card game 
+                      experiment and receives instructions for the next component, the waiting room. 
+                      The code is adapted from the original code by Roger Hauber and Annika Just
+                      for the current experiments. 
+          License: MIT -->
+  </head>
+
+  <script>
+
+        /*preload role images*/
+      var preload_media = {
+                        type: 'preload',
+                        auto_preload: false,
+                        images: ['stims/spielemaster_title.png','stims/schlaueskoepfchen_title.png'],
+                        show_progress_bar: false
+                    }; 
+
+
+      
+      var first_instructions = {
+          type: "instructions",
+          pages: ["<p>Willkommen zum Kartenspiel-Block!</p>"+
+            "<p>Für diesen Teil des Experiments werden Sie zunächst einige demographische Angaben machen.<br>"+
+            "Dann werden Sie mit eine:r anderen Teilnehmer:in verbunden und dann startet das Kartenspiel."],
+           // "<p> Zunächst werden Sie auf der nächsten Seite einige demographische Angaben machen, dann werden Sie mit eine:r anderen Teilnehmer:in verbunden und dann startet das Experiment. <br> Klicken Sie auf \"Weiter\" "
+           // + "um zur nächsten Seite zu gelangen!</p>"],
+          show_clickable_nav: true,
+          allow_keys: true,
+          button_label_next: "Weiter",
+          allow_backward: false 
+      };
+      
+    
+      var gender_options = ["weiblich","männlich", "divers"];
+
+      var demographic_gender = {
+          type: 'survey-multi-choice',
+      	preamble: "<b> Demographische Informationen</b>",
+          questions: [
+            {prompt: "Welches Geschlecht haben Sie?", name: 'gender', options: gender_options, required:true, horizontal: true}, ],
+      	button_label: 'Weiter',
+      	data: jsPsych.timelineVariable("data"),
+        on_finish: function(){
+            var dat_gender = jsPsych.data.getLastTrialData().values()[0];
+            //console.log(jsPsych.data.getLastTrialData().values()[0]);
+            var subj_gender = Object.values(dat_gender.response)[0].toString(); //Object.values(JSON.parse(dat_gender.response))[0];
+            //console.log(subj_gender);
+            jsPsych.data.addProperties({
+              gender: subj_gender
+            });
+        },
+        data:{ scale: "gender" }
+        };
+
+        var age_options = ["<p><small><18</small></p>","<p><small>18</small></p>", "<p><small>19</small></p>", "<p><small>20</small></p>", "<p><small>21</small></p>", "<p><small>22</small></p>", "<p><small>23</small></p>", "<p><small>24</small></p>", "<p><small>25</small></p>", "<p><small>26</small></p>", "<p><small>27</small></p>", "<p><small>28</small></p>", "<p><small>29</small></p>", "<p><small>30</small></p>", "<p><small>31</small></p>", "<p><small>32</small></p>", "<p><small>33</small></p>", "<p><small>34</small></p>", "<p><small>35</small></p>",  "<p><small>>35</small></p>"];
+
+        var demographic_age = {
+            type: 'survey-multi-choice',
+            questions: [
+            {prompt: "Wie alt sind Sie?", name: 'age', options: age_options, required:true, horizontal: true} ,],
+	            button_label: 'Weiter',
+	            data: jsPsych.timelineVariable("data"),
+              data:{ scale: "age" }
+          };
+      
+      var demographic_name = {
+        type: "survey-text",
+        questions: [
+          {prompt: "Vorname", name: "name", columns: 15, required: true, placeholder: "Vorname"}
+        ],
+        button_label: "Weiter",
+        preamble: "Zur Erstellung eines schriftlichen 'Avatars' geben Sie bitte Ihren Vornamen ein!</br>Wenn es Ihnen lieber ist, können Sie hierfür auch ein Pseudonym in Form eines beliebigen Vornamens angeben.",
+        on_finish: function(){
+          var dat_name = jsPsych.data.getLastTrialData().values()[0];
+          var subj_name = Object.values(dat_name.response)[0].toString(); //Object.values(JSON.parse(dat_name.responses))[0];
+          jsPsych.data.addProperties({
+            name: subj_name
+          });
+        },
+        data:{ scale: "name" }
+
+
+      };
+
+      var demographic_job = {
+        type: "survey-text",
+        questions: [
+          {prompt: "Beruf", name: "job", columns: 15, required: true, placeholder: "Beruf"}
+        ],
+        button_label: "Weiter",
+        preamble: "Geben Sie hier bitte Ihre derzeitige Beschäftigung an!</br>Falls Sie studieren, geben Sie bitte das allgemeine Studienfach an.",
+        data:{ scale: "job" }
+      };
+
+      var select_role = {
+        type: "two-images-button-response", 
+         instructions: '<p>Im Folgenden wird Ihnen ein:e Partner:in zugewiesen.</p>'
+          +'<p>Sie werden dann ein Kartenspiel gegeneinander spielen. In diesem Kartenspiel gibt es zwei Rollen.</p>'
+          +'<p><strong>Suchen Sie sich bitte zunächst eine Rolle aus:</strong>',
+         stimulus1: 'stims/spielemaster_title.png',
+         stimulus2: 'stims/schlaueskoepfchen_title.png',
+         choices: ['Spiele-Master:in', 'Schlaues Köpfchen'],
+         margin_horizontal: '35px',
+         on_finish: function(){
+          var dat_role = jsPsych.data.getLastTrialData().values()[0];
+          var subj_role = Object.values(JSON.parse(dat_role.response))[0];
+          //console.log(subj_role);
+          jsPsych.data.addProperties({
+            role: subj_role
+          });
+          //console.log(jsPsych.data.get().select("role").values[0]);
+         },
+         data:{ scale: "role" }
+      }
+
+      var second_instructions= {
+        type: "instructions",
+          pages: function(){
+            var subj_role = jsPsych.data.get().last(1).values()[0].role;
+            if(subj_role== "spielemaster"){
+              return(["<p><strong>Hallo Spiele-Master:in!</strong></p>"
+              +"<p>Für das Experiment wird Ihnen nun ein:e Partner:in zugewiesen, der/die die Rolle <i>Schlaues Köpfchen</i> gewählt hat.</br>"
+              + "Je nach Verfügbarkeit müssen Sie eventuell kurz warten.</p>"
+              + "<p>Sobald die Verbindung sicher steht, werden Sie mit der anderen Person verbunden.</br>"
+              + "Dafür müssen Sie Zugriff auf Ihre Kamera erlauben.</br>"
+              + "<b>Wenn Sie Ihre Partner:in sehen, winken Sie kurz in die Kamera.</b></p>"
+              +"<p>Im Anschluss werden Sie eine kurze Tonaufnahme machen.</p>"//+"Dafür müssen Sie Zugriff auf Ihr Mikrofon gewähren.</p>"
+              +"<p>Beachten Sie bitte, dass Sie für die Teilnahme Ihrem Browser gestatten müssen,</br>sowohl auf Ihre Videokamera, " 
+              + "als auch auf Ihr Mikrofon zuzugreifen.</br><b>Wenn Sie vom Browser aufgefordert werden, erteilen Sie bitte die Erlaubnis" 
+              + "</br>und setzen Sie ggf. einen Haken bei \"Entscheidung für diese Seite merken\"!</b></p>"])
+            } else {
+              return(["<p><strong>Hallo Schlaues Köpfchen!</strong></p>"
+              +"<p>Für das Experiment wird Ihnen nun ein:e Partner:in zugewiesen, der/die die Rolle <i>Spiele-Master:in</i> gewählt hat.</br>"
+              + "Je nach Verfügbarkeit müssen Sie eventuell kurz warten.</p>"
+              + "<p>Sobald die Verbindung sicher steht, werden Sie mit der anderen Person verbunden.</br>"
+              + "Dafür müssen Sie Zugriff auf Ihre Kamera erlauben.</br>"
+              + "<b>Wenn Sie Ihre Partner:in sehen, winken Sie kurz in die Kamera.</b></p>"
+              +"<p>Im Anschluss werden Sie eine kurze Tonaufnahme machen.</p>"//+"Dafür müssen Sie Zugriff auf Ihr Mikrofon gewähren.</p>"
+              +"<p>Beachten Sie bitte, dass Sie für die Teilnahme Ihrem Browser gestatten müssen,</br>sowohl auf Ihre Videokamera, " 
+              + "als auch auf Ihr Mikrofon zuzugreifen.</br><b>Wenn Sie vom Browser aufgefordert werden, erteilen Sie bitte die Erlaubnis" 
+              + "</br>und setzen Sie ggf. einen Haken bei \"Entscheidung für diese Seite merken\"!</b></p>"])
+            }},
+          show_clickable_nav: true,
+          allow_keys: true,
+          button_label_next: "Weiter zum Warteraum",
+          allow_backward: false 
+      };
+
+
+jatos.onLoad(function() {
+  subjectID = jatos.studyResultId;
+
+      jsPsych.init({
+      	timeline: [preload_media, first_instructions, demographic_gender, demographic_age, demographic_name, demographic_job, select_role, second_instructions],
+        on_finish: function(){
+            subj_gender = jsPsych.data.get().select("gender").values[0];
+            subj_name = jsPsych.data.get().select("name").values[0];
+            subj_role=jsPsych.data.get().select("role").values[0];
+            // console.log(subj_gender);
+            // console.log(typeof subj_gender);
+            // console.log(subj_role);
+            //add gender and name to Session Data to access later on in experiment
+            jatos.studySessionData["subj_gender"] = subj_gender;
+            jatos.studySessionData["subj_name"] = subj_name;
+            jatos.studySessionData["subj_role"] = subj_role;
+            jsPsych.data.addProperties({
+                        subject: subjectID,
+                        task_order: jatos.studySessionData.task_order
+                    });
+            var results_csv = jsPsych.data.get().csv();
+            //jatos.submitResultData(results_csv, jatos.startNextComponent);
+            var promise2 = jatos.uploadResultFile(results_csv, "Id_" + subjectID + "_card_game_demographics.csv");
+            jatos.startNextComponent();
+        }
+
+              });
+
+});
+  </script>
+  <body></body>
+
+
+
+  </html>

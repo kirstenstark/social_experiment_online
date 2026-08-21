@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="de" class="notranslate" translate="no"> 
+    <head>
+        <title>Online Studie</title>
+        <!-- Authors: Kirsten Stark, adapted from Roger Hauber and Annika Just
+                  (https://github.com/roger-hauber/social_context_online)
+            Description: Very last component in which participants can be redirected to 
+            Prolific if necessary. 
+            License: MIT -->
+        <meta charset="utf-8">
+		<script src="jatos.js"></script>
+        <script src="jspsych-6.3.1/jspsych.js"></script>
+        <script src="jspsych-6.3.1/plugins/jspsych-instructions.js"></script>
+       <link href="jspsych-6.3.1/css/jspsych.css" rel="stylesheet"></link>
+  </head>
+  <body>
+      <button id="last_page"> </button>
+  </body>
+<script>
+
+var last_page = {
+    type: 'instructions',
+    //pages: ['<p>Das Experiment ist jetzt beendet.</p><p><strong>Vielen herzlichen Dank für Ihre Teilnahme!</strong></br></p>'],
+    //pages: ['<p>Das Experiment ist jetzt beendet.</p><p><strong>Vielen herzlichen Dank für Ihre Teilnahme!</strong></br><p>Sie können das Fenster nun schließen.</p><p>Um für Ihre Teilnahme bezahlt zu werden, kontaktieren Sie uns bitte über die Plattform oder unter</br>kirsten.stark@hu-berlin.de</br>unter Angabe Ihres persönlichen Codes und dieses End-Codes: <strong>8B7B69C0</strong></br>(Zur Wahrung Ihrer Anonymität müssen Sie Ihren Namen dabei nicht nennen.)</p>'],
+    pages: ['<p>Das Experiment ist jetzt beendet.</p><p><strong>Vielen herzlichen Dank für Ihre Teilnahme!</strong></br><p>Sie können das Fenster nun schließen.</p><p>Um für Ihre Teilnahme bezahlt zu werden, schicken Sie uns bitte Ihren persönlichen Codes und diesen End-Code: <strong>8B7B69C0</strong></br>(Zur Wahrung Ihrer Anonymität müssen Sie Ihren Namen dabei nicht nennen.)</p>'],
+    button_label_next: 'Studie beenden',//'Zurück zu Prolific',
+    show_clickable_nav: true,
+    allow_backward: false
+}
+
+jatos.onLoad(function() {
+    jsPsych.init({
+        timeline: [last_page],
+        on_finish: function(){
+            // jsPsych.data.addProperties({
+            //     vid_selected: vid_selected
+            // });
+            // var results_JSON = jsPsych.data.get().json();
+            // jatos.submitResultData(results_JSON);
+            //jatos.startNextComponent();
+            // this is the code for prolific participants 
+            //jatos.endStudyAndRedirect("https://app.prolific.co/submissions/complete?cc=7B7B69C0");
+
+            // this is the code outside prolific
+            jatos.endStudyAjax();
+            // if (gender_match === "same"){
+            //     jatos.endStudyAndRedirect("https://app.prolific.co/submissions/complete?cc=8CEEE959");
+            // } else if (gender_match === "opp") {
+            //     jatos.endStudyAndRedirect("https://app.prolific.co/submissions/complete?cc=903B1621");
+            // };
+        }
+        });
+});
+</script>

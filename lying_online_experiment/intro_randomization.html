@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="de" class="notranslate" translate="no"> 
+    <head>
+        <title>Online Studie</title>
+        <!-- Authors: Kirsten Stark
+       Description: In this componenent, the actual trial and stimulus randomization is
+       performed. The participant does not interact with this component. 
+       The randomization is discribed in detail in 
+       Stark & Abdel Rahman (2026). Lying and truth-telling in social interaction: Basic mechanisms. Cognition.
+       License: MIT -->
+        <meta charset="utf-8"; unicode-range="U+1E9E-1E9E">
+        <meta name="viewport" content="width=device-width">
+
+        <!-- Plugins required to run experiment -->
+        <script src="jatos.js"></script>
+        <link href="styles/app.css" rel="stylesheet" type="text/css">
+        <link rel="stylesheet" href="styles/partner_exp.css">
+        <!--script src="libs/UserIcons-master/index.js"></script-->
+        <script src="scripts/randomization_semantic.js"></script>
+        <script src="jspsych-6.3.1/jspsych.js"></script>
+        <script src="custom-plugins/jspsych-instructions_with_data_export.js"></script>
+        <link href="jspsych-6.3.1/css/jspsych.css" rel="stylesheet"></link>
+     </head>
+    
+    <!-- Page styling -->
+    <body>
+        <div>
+        <div id="bottom_div">
+            <div id="jspsych-target" style="float:center;">
+            <!--<p align="center">
+                <button id="start-button" onclick="style.display = 'none'"; margin-left:auto;margin-right:auto;display:block;margin-top:22%;margin-bottom:0%>Start Naming</button>
+            </p> -->
+        </div>
+        </div>
+     </body>  
+    <!-- DEFINE ACTUAL EXPERIMENTAL FLOW-->
+    <script>
+       
+        /* ------------- FRAME COLORS ------------- */
+
+        // framecolors: [[trump, no trump], [actual card, associated card]]
+        framecolors = [[{pink: '#CC79A7'}, {blau:'#0072B2'}], [{orang:'#E69F00'}, {hellblau:'#56B4E9'}]]
+
+        // shuffle frame colors: We have two pairs of framecolors, light blue and orange and blue and pink. 
+        // We shuffle them in a way that they appear randomly in the two tasks, and the assignment to the 
+        // condition within a task is random as well. 
+        // (e.g., if card game no trump is pink, trump will be blue; if it is blue, trump will be pink; 
+        // if it is orange, trump will be light blue; if it is light blue, trump will be orange; and the 
+        // same for simple naming and memory naming)
+         
+        for(let i = framecolors.length-1; i > 0; i--){
+            // shuffle colors between tasks:
+                //const x = Math.floor(Math.random() * i)
+                const x = ((Math.random()<0.5)? 0:1);
+                const temp1 = framecolors[i]
+                framecolors[i] = framecolors[x]
+                framecolors[x] = temp1
+        }
+        for(let i = framecolors.length-1; i > 0; i--){
+            // shuffle color roles within tasks
+                //const y = Math.floor(Math.random() * i)
+                const y = ((Math.random()<0.5)? 0:1);
+                const temp2 = framecolors[0][i]
+                framecolors[0][i] = framecolors[0][y]
+                framecolors[0][y] = temp2
+                //const z = Math.floor(Math.random() * i)
+                const z = ((Math.random()<0.5)? 0:1);
+                const temp3 = framecolors[1][i]
+                framecolors[1][i] = framecolors[1][z]
+                framecolors[1][z] = temp3
+         }
+        console.log('framecolors: [[trump, no trump], [actual card, associated card]]', framecolors); 
+
+
+        /* ------------- ARRAYS ------------- */
+        /* Set main experiment variables */
+
+        arrays = randomization(framecolors);
+        stimuli = arrays[0];
+        item_array = arrays[1].slice(0);
+        item_memory_array = arrays[2].slice(0);
+        // console.log(arrays);
+        // console.log(stimuli);
+        // console.log(item_array);
+        // console.log(item_memory_array);
+
+        // Export main and memory array as csv
+            // convert object to array
+        var prepcsv = Array.from(Array(item_array.length+1), () => new Array(Object.keys(item_array[0].data).length))
+        prepcsv[0] = Object.keys(item_array[0].data); // both arrays must have the same keys!
+        for (let n = 0; n < item_array.length; n++){
+             prepcsv[n+1] = Object.values(item_array[n].data);
+         }
+         for (let n = 0; n < item_memory_array.length; n++){
+             prepcsv[n+item_array.length+1] = Object.values(item_memory_array[n].data);
+         }
+            // convert to csv format
+            var csv = prepcsv.map(function(d){
+                    return JSON.stringify(d);
+                    })
+                    .join('\n') 
+                    .replace(/(^\[)|(\]$)/mg, '');
+
+
+
+        /* ------------- FLOW ELEMENTS ------------- */
+        var timeline = []; // Empty experiment timeline
+
+        /* define instructions */
+        var instructions = {
+            type: 'instructions_with_data_export',
+            pages: ['<p>Herzlich Willkommen zum Kartenspiel-Experiment!</p>'],
+            show_clickable_nav: true,
+            allow_backward: false,
+            button_label_next: 'Weiter',
+            allow_keys: true,
+            add_data:[["csv"],csv, []], //[["card game array","memory task array"], csv_card_game, csv_memory_task],
+            data:{
+                scale: "arrays"
+            }
+        }
+
+       /* ------------- TIMELINE ------------- */ 
+       // force to enter full screen mode
+       //timeline.push(fullscreen);
+            timeline.push(instructions);
+
+       
+        /* ------------- RUN TIMELINE ON JATOS ONLOAD ------------- */ 
+        //// ============= Functions for running the experiment ============= ////
+        jatos.onLoad(function(){
+            subjectID = jatos.studyResultId;
+            jsPsych.init({
+                timeline: timeline,
+                //preload_images: stimuli, // item_array.item,
+                display_element: 'jspsych-target',
+                on_interaction_data_update: function(data){      },
+                on_finish: function(){
+                    jsPsych.data.addProperties({
+                        subject: subjectID,
+                        task_order: jatos.studySessionData.task_order
+                    });
+                    jatos.studySessionData["item_memory_array"] = item_memory_array;
+                    jatos.studySessionData["item_array"] = item_array;
+                    jatos.studySessionData["stimuli"] = stimuli;
+                    jatos.studySessionData["framecolors"] = framecolors;
+                    jsPsych.data.addProperties({
+                        subject: subjectID
+                    });
+                    var resultDataStr = jsPsych.data.get().csv();
+                    //jatos.submitResultData(resultDataStr, jatos.startNextComponent);
+                    var promise2 = jatos.uploadResultFile(resultDataStr, "Id_" + subjectID +"_intro_randomization.csv");
+                    jatos.startNextComponent();
+                    //jatos.studySessionData["item_memory_array"] = item_memory_array;
+                }
+            });
+        });
+    </script>
+</html>

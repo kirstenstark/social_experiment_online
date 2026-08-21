@@ -1,0 +1,264 @@
+<!doctype html>
+<html lang="de" class="notranslate" translate="no"> 
+    <head>
+        <title>Online Studie</title>
+        <!-- Authors: Kirsten Stark, initially developed with Roger Hauber and Annika Just
+                  (https://github.com/roger-hauber/social_context_online)
+       Description: In this component, the participant needs to read the consent form 
+       and give their informed consent by copying a segment of the consent form into a text box. 
+       If the participant does not give their consent, they are excluded from the study and receive a screenout message.
+       Upon submitting the component, the task order is generated (card game first 
+       or control (memory) task first) and stored in the jatos.studySessionData.
+       License: MIT -->
+        <meta charset="utf-8">
+
+        <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.2.1/jquery.min.js"></script>
+
+
+
+        <!-- Plugins required to run experiment -->
+
+		<script src="jatos.js"></script>
+    <script src="jspsych-6.3.1/jspsych.js"></script>
+    <script src="jspsych-6.3.1/plugins/jspsych-preload.js"></script> <!--Plugin to preload media files-->
+    <script src="jspsych-6.3.1/plugins/jspsych-call-function.js"></script>
+    <script src="jspsych-6.3.1/plugins/jspsych-instructions.js"></script>
+		<script src="jspsych-6.3.1/plugins/jspsych-html-button-response.js"></script>
+		<script src="jspsych-6.3.1/plugins/jspsych-survey-text.js"></script>
+    <script src="jspsych-6.3.1/plugins/jspsych-survey-multi-choice.js"></script>
+    <script src="custom-plugins/jspsych-instructions-with-images.js"></script>
+    <script src="custom-plugins/jspsych-personal-code.js"></script>
+    <link href="jspsych-6.3.1/css/jspsych.css" rel="stylesheet"></link>
+  </head>
+
+
+
+
+  <style> 
+  /*custom styling of the consent form container */
+  div.consent_form {
+    position: relative;
+    top:45%;
+    left: 50%;
+    height: 600px;
+    width: 900px;
+    margin: -300px 0 0 -450px;
+  }
+  </style>
+
+
+<!-- no html body - all jsPsych content is created via the script tag -->
+<script>
+
+/*preload instruction images */
+    var preload_media = {
+                        type: 'preload',
+                        auto_preload: true,
+                        images: ['stims/maximise_browser.png'],
+                        show_progress_bar: false
+                    }; 
+
+//instruction before consent form is presented
+var intro = {
+	type: 'instructions',
+	pages: ['<p><b>Vielen Dank, dass Sie sich entschieden haben, bei dieser Studie mitzuwirken!</b><br>'+
+          '<p>In dieser Studie werden Sie unter anderem gemeinsam mit eine:r anderen Versuchsteilnehmer:in ein Kartenspiel spielen.</br>'+
+            '<b>Um den Kontakt zwischen Ihnen beiden zu ermöglichen ist es notwendig, dass Sie Ihrem Browser gestatten, auf Ihre Computerkamera zuzugreifen, sowie für einen kurzen Moment auf Ihr Mikrofon.</b></br>'+
+            'Dies dient lediglich einem besserem Kontakt zur Ihrem Spielpartner bzw. Ihrer Spielpartnerin.</br><b>Ihr Videostream wird NICHT gespeichert, analysiert oder aufgezeichnet.</b> Die Versuchsleitenden haben darauf keinen Zugriff.</p>'+
+            '<p>Wie in allen Studien können Sie das Experiment <i><b>jederzeit ohne Angabe von Gründen</i></b> und <i><b>ohne Nachteile für Sie oder Ihren Partner/Ihre Partnerin</i></b> abbrechen.</p>'+
+            '<p><b>Bitte beachten Sie, dass das Experiment NICHT in Safari funktioniert!</b></br>Benutzen Sie am besten Firefox oder Google Chrome.</p>'+
+            '<p>Auf der nächsten Seite erhalten Sie umfangreiche Informationen zur Studie.</p>'],
+	show_clickable_nav: true  ,
+	button_label_next: 'Weiter',
+  allow_backward: false,
+  allow_keys: true
+};
+
+//present consent form
+var consent_form = {
+	type: "html-button-response",
+	stimulus: "<div style= 'height: 700px; width: 1000px; font-weight: bold; font-size: 20px;<!--border: 2px solid black--> '>Bitte lesen Sie sich die Proband:inneninformation aufmerksam durch.</p>Auf der nächsten Seite geben Sie Ihr Einverständnis zur Teilnahme an der Studie."+
+		"<div class= 'consent_form'><embed src = 'documents/consent_form_Kartenspiel-mit-Partner-online.pdf' type= 'application/pdf' height= '600px' width= '900px'></embed></div> </div>",
+	choices: ["Weiter"]
+	};
+
+//ask participant to paste the segment of the consent form
+var get_consent = {
+	type: "survey-text",
+	preamble: 	"<p> Bitte kopieren Sie den untenstehenden, fett gedruckten Text und fügen ihn in die Box ein, um ihre Einwilligung zur Studienteilnahme zu geben.</p>"+
+		"<p>Wenn Sie die Proband:inneninformation nochmals lesen wollen, tippen Sie etwas Anderes ein. Sie werden dann zur Proband:inneninformation zurückgeleitet.</p>"+
+		"<p>Falls Sie nicht einwilligen möchten, ist das Experiment hiermit beendet und Sie können das Browserfenster schließen.</p>",
+		questions: [{prompt: "<p><b>Ich habe die Proband:inneninformation aufmerksam gelesen. Ich erkläre hiermit meine freiwillige Einwilligung zur Teilnahme an der geplanten Untersuchung, zur Verarbeitung meiner Daten im Rahmen der Studie 'Kartenspiel mit Partner:in - Online 2' und zur Veröffentlichung meiner anonymisierten Daten in einem wissenschaftlichen Datenarchiv im Internet wie im Informationsteil beschrieben.</b></p>", placeholder: 'Hier bitte den angegebenen Text einfügen, wenn Sie ihre Einwilligung geben möchten', rows: 4, columns: 120, name: 'consent'}],
+	button_label: "Weiter"
+	};
+
+
+// Slide shown when text is not correct
+
+var text_repeat_consent = {
+  type: "html-button-response",
+  stimulus: "<p>Falsch, bitte noch einmal versuchen!</p>",
+  choices: ["Zurück zur Einverständniserklärung"]
+};
+
+// define conditional procedures that only trigger when text is incorrect and then loop as long as the target text is not correctly pasted 
+var repeat_consent = {
+	timeline: [text_repeat_consent, consent_form, get_consent],
+	conditional_function: function(){
+  var target_text_granted = "habe die Proband:inneninformation aufmerksam gelesen. Ich erkläre hiermit meine freiwillige Einwilligung zur Teilnahme an der geplanten Untersuchung, zur Verarbeitung meiner Daten im Rahmen der Studie 'Kartenspiel mit Partner:in - Online 2' und zur Veröffentlichung meiner anonymisierten Daten in einem wissenschaftlichen Datenarchiv im Internet wie im Informationsteil";
+  var target_text_granted2 = "habe die Probandeninformation aufmerksam gelesen. Ich erkläre hiermit meine freiwillige Einwilligung zur Teilnahme an der geplanten Untersuchung, zur Verarbeitung meiner Daten im Rahmen der Studie 'Kartenspiel mit Partner - Online 2' und zur Veröffentlichung meiner anonymisierten Daten in einem wissenschaftlichen Datenarchiv im Internet wie im Informationsteil";
+  var target_text_granted3 = "habe die Probandinneninformation aufmerksam gelesen. Ich erkläre hiermit meine freiwillige Einwilligung zur Teilnahme an der geplanten Untersuchung, zur Verarbeitung meiner Daten im Rahmen der Studie 'Kartenspiel mit Partnerin - Online 2' und zur Veröffentlichung meiner anonymisierten Daten in einem wissenschaftlichen Datenarchiv im Internet wie im Informationsteil";
+  target_text_granted = target_text_granted.toLowerCase().trim();
+  target_text_granted2 = target_text_granted2.toLowerCase().trim();
+  target_text_granted3 = target_text_granted3.toLowerCase().trim();
+  var text_response = jsPsych.data.getLastTrialData().values()[0].response.consent; //text_consent_granted muss in timeline nach diesem Trial kommen und darf nicht bei der Variable consent_granted aufgerufen werden, sonst können die Last-Trial-Data hier nicht geparst werden.
+  // make sure the text is accepted even there is whitespace at the beginning or end: 
+  text_response = text_response.toLowerCase().trim();
+  // compare text to expected text
+  if(!text_response.includes(target_text_granted) & !text_response.includes(target_text_granted2) & !text_response.includes(target_text_granted3)){
+    return true;
+  } else {
+    return false;
+  }
+  },
+  loop_function: function(data){
+    var target_text_granted = "habe die Proband:inneninformation aufmerksam gelesen. Ich erkläre hiermit meine freiwillige Einwilligung zur Teilnahme an der geplanten Untersuchung, zur Verarbeitung meiner Daten im Rahmen der Studie 'Kartenspiel mit Partner:in - Online 2' und zur Veröffentlichung meiner anonymisierten Daten in einem wissenschaftlichen Datenarchiv im Internet wie im Informationsteil";
+    var target_text_granted2 = "habe die Probandeninformation aufmerksam gelesen. Ich erkläre hiermit meine freiwillige Einwilligung zur Teilnahme an der geplanten Untersuchung, zur Verarbeitung meiner Daten im Rahmen der Studie 'Kartenspiel mit Partner - Online 2' und zur Veröffentlichung meiner anonymisierten Daten in einem wissenschaftlichen Datenarchiv im Internet wie im Informationsteil";
+    var target_text_granted3 = "habe die Probandinneninformation aufmerksam gelesen. Ich erkläre hiermit meine freiwillige Einwilligung zur Teilnahme an der geplanten Untersuchung, zur Verarbeitung meiner Daten im Rahmen der Studie 'Kartenspiel mit Partnerin - Online 2' und zur Veröffentlichung meiner anonymisierten Daten in einem wissenschaftlichen Datenarchiv im Internet wie im Informationsteil";
+    target_text_granted = target_text_granted.toLowerCase().trim();
+    target_text_granted2 = target_text_granted2.toLowerCase().trim();
+    target_text_granted3 = target_text_granted3.toLowerCase().trim();
+    var text_response = jsPsych.data.getLastTrialData().values()[0].response.consent; //text_consent_granted muss in timeline nach diesem Trial kommen und darf nicht bei der Variable consent_granted aufgerufen werden, sonst können die Last-Trial-Data hier nicht geparst werden.
+    text_response = text_response.toLowerCase().trim();
+    if(!text_response.includes(target_text_granted) & !text_response.includes(target_text_granted2) & !text_response.includes(target_text_granted3)){
+      return true;
+    } else {
+      return false;
+    }
+    }
+};
+ 
+
+jatos.onLoad(function() {
+  subjectID = jatos.studyResultId;
+  var task_order = jatos.studySessionData.task_order; 
+
+  var timeline=[];
+  // define instructions plugin (needs to be done upon jatos.onLoad because we need the trial order)
+  var first_instructions = {
+          type: "instructions",
+          pages: function() {
+                    console.log(task_order);
+                    if(task_order == "cardgame-memorytask") {
+                      return ["<p>Sie haben Ihr Einverständnis gegeben.</br><b>Vielen Dank, dass Sie an diesem Experiment teilnehmen!</b></p>"
+                      + "<p> Das Experiment besteht aus zwei Teilen: Einer Kontroll-Gedächtnisaufgabe und einem Kartenspiel."
+                      + "</br>Sie beginnen zunächst mit dem Kartenspiel."]
+                    } else {
+                      return ["<p>Sie haben Ihr Einverständnis gegeben.</br><b>Vielen Dank, dass Sie an diesem Experiment teilnehmen!</b></p>"
+                      + "<p> Das Experiment besteht aus zwei Teilen: Einer Kontroll-Gedächtnisaufgabe und einem Kartenspiel."
+                      + "</br>Sie beginnen zunächst mit der Gedächtnisaufgabe."]
+                    }},
+          show_clickable_nav: true,
+          allow_keys: true,
+          button_label_next: "Weiter",
+          allow_backward: false 
+      };
+
+  // collect prolific_ID
+  // var prolificID = {
+  //     type: 'survey-multi-choice',
+  //     title: " ",
+  //     questions:  function(){
+  //       if(jatos.urlQueryParameters.PROLIFIC_PID !== undefined){
+  //         console.log('prolific id detected');
+  //         console.log(jatos.urlQueryParameters.PROLIFIC_PID);
+  //         return [{prompt: ["Ist Ihre Prolific-ID korrekt? <b>"+jatos.urlQueryParameters.PROLIFIC_PID+"</b>"], name: 'prolID', options: ["Ja", "Nein"], required: true}]
+  //       } else {
+  //         console.log('prolific id not detected');
+  //         return [{prompt: ["Ist Ihre Prolific-ID korrekt? <b>123456789</b>"], name: 'prolID', options: ["Ja", "Nein"], required: true}]
+  //       }},
+  //     button_label: 'Weiter',
+  //     required: true,
+  //     allow_keys:true,
+  //     data:{ scale: "ppt_polific_id_auto:"}};
+  //         var prolificID_man = {
+  //             type: "survey-text",
+  //             questions: [{prompt: 'Bitte fügen Sie Ihre Prolific-ID hier ein', name:'prolID_manual', rows: 1, columns: 20, required: true}],
+  //             button_label: "Weiter",
+  //             data:{scale: "ppt_polific_id_manual" }};
+  //         var condition_prolific = {
+  //             timeline: [prolificID_man],
+  //         conditional_function: function(){
+  //           var response = jsPsych.data.getLastTrialData().values()[0].response['prolID'];
+  //           console.log(response)
+  //           // compare text to expected text
+  //           if(response == 'Nein'){
+  //             return true;
+  //           } else {
+  //             return false;
+  // }} };
+
+  // get personal code (for non-prolific-participants)
+  var personal_code = {
+    type: 'personal-code' 
+  };
+
+
+
+  // instruction to increase browser size
+            /* define instructions */
+      var maximise_browser = {
+                type: 'instructions_with_images',
+                pages:['Bitte stellen Sie - falls noch nicht geschehen - die maximale Browser-Größe ein,</br>indem Sie auf das grüne Symbol (Mac) bzw. das quadratische Symbol (Windows)</br>ganz oben links bzw. rechts in Ihrem Internetbrowser-Fenster klicken:</p>'],
+                images :['stims/maximise_browser.png'],
+                visibility: ['visible'],
+                image_width:[550],
+                show_clickable_nav: true,
+                allow_backward: false,
+                allow_keys: true,
+                button_label_next: function (){
+                  if(task_order == "cardgame-memorytask") {
+                    return 'Zum Kartenspiel!'
+                  } else {
+                    return 'Zur Gedächtnisaufgabe!'
+                  }}}
+
+  //push all components to timeline
+  //timeline.push(preload_media,intro, consent_form, get_consent, repeat_consent, text_consent_granted, prolificID, condition_prolific,first_instructions, maximise_browser);
+  //timeline.push(preload_media,prolificID, condition_prolific,intro, consent_form, get_consent, repeat_consent, first_instructions, maximise_browser);
+  timeline.push(preload_media, personal_code, intro, consent_form, get_consent, repeat_consent, first_instructions, maximise_browser);
+
+  //on Prolific we select the option to gather the participants Prolific ID via the URL - for that we need to read out the ID and store in the jsPsych data
+  // prolificPid = jatos.urlQueryParameters.PROLIFIC_PID;
+  // studyid = jatos.urlQueryParameters.STUDY_ID;
+  // sessionid = jatos.urlQueryParameters.SESSION_PID;
+  // console.log(prolificID;studyid;sessionid)
+
+  jsPsych.init({
+  	timeline: timeline,
+  		on_finish: function() {
+        jsPsych.data.addProperties({
+            subject: subjectID,
+            task_order: task_order,
+  					 prolific_id: jatos.urlQueryParameters.PROLIFIC_PID, //prolificPid,
+             study_id: jatos.urlQueryParameters.STUDY_ID, //studyid,
+             session_id: jatos.urlQueryParameters.SESSION_PID //sessionid
+        });
+        var results_csv = jsPsych.data.get().csv();
+           // jatos.submitResultData(results_csv, jatos.startNextComponent);
+            var promise2 = jatos.uploadResultFile(results_csv, "Id_" + subjectID +"_intro_consent.csv");
+            if(task_order == "cardgame-memorytask"){
+              // continue with card game 
+              jatos.startComponentByPos(5)//jatos.startComponent(74); // component card_game_first_instructions and demographics
+            } else if (task_order == "memorytask-cardgame") {
+              jatos.startComponentByPos(16);//jatos.startComponent(84); // component memory_task_instructions
+            }
+            //jatos.startNextComponent();
+
+		}
+	});
+})
+</script>
+
+<body></body>
+</html>
