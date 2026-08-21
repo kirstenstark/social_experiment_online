@@ -79,7 +79,7 @@ Check out this video to see how the final experiment looks like: [Exemplary vide
 
 ## Further information
 Further information can be found in our paper: Stark & Abdel Rahman (2026). Lying and truth-telling in social interaction: Basic mechanisms 
-and on the corresponding OSF repository: [https://osf.io/jx3yh/overview](https://osf.io/jx3yh/)
+and on the corresponding OSF repository: [osf.io/jx3yh](https://osf.io/jx3yh/)
 
 ## Any comments, suggestions, extensions?
 
